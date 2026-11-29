@@ -4,7 +4,7 @@ import { agentOrchestrator } from './agents.js';
 import { db, type TicketRecord } from './db.js';
 import {
   answerQuestion, findActiveTicketDuplicates, findVerifiedAdminQaMatch,
-  type Citation, type Provenance
+  type Citation, type ProvenanceScope
 } from './agenticRag.js';
 import { analyzeComplaintNLPWithSemantics, type ComplaintAnalysisResult } from './nlp.js';
 
@@ -16,7 +16,7 @@ type CampusGraphInput = {
   userId: string;
   userRole: string;
   conversationId?: string;
-  provenance?: Provenance;
+  provenance?: ProvenanceScope;
   action?: AssistantAction;
   locationId?: string;
   forceSeparate?: boolean;
@@ -37,7 +37,7 @@ const CampusGraphState = Annotation.Root({
   userId: Annotation<string>(),
   userRole: Annotation<string>(),
   conversationId: Annotation<string>(),
-  provenance: Annotation<Provenance>(),
+  provenance: Annotation<ProvenanceScope>(),
   action: Annotation<AssistantAction>(),
   locationId: Annotation<string>(),
   forceSeparate: Annotation<boolean>(),
@@ -194,7 +194,7 @@ export async function runCampusGraph(input: CampusGraphInput) {
     userId: input.userId,
     userRole: input.userRole,
     conversationId: input.conversationId || randomUUID(),
-    provenance: input.provenance || 'OFFICIAL_KLE',
+    provenance: input.provenance || 'ALL',
     action: input.action || 'prepare',
     locationId: input.locationId || '',
     forceSeparate: input.forceSeparate === true,

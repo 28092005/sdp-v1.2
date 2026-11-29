@@ -20,9 +20,13 @@ import {
   ChevronUp,
   Ban,
   Cpu,
-  ShieldCheck
+  ShieldCheck,
+  User,
+  Calendar,
+  Eye
 } from 'lucide-react';
 import { MultiAgentInspector } from './MultiAgentInspector.tsx';
+import { TicketDetailsModal } from './TicketDetailsModal.tsx';
 
 const TICKET_LIFECYCLE = ['Submitted', 'Supervisor Routed', 'Technician Assigned', 'In Progress', 'Resolved', 'Student Verified'];
 const lifecyclePosition = (status: string) => {
@@ -38,19 +42,23 @@ const lifecyclePosition = (status: string) => {
 interface ComplaintPortalProps {
   locations: LocationItem[];
   currentUser: UserProfile;
+  tickets?: TicketItem[];
   preselectedLocation?: LocationItem | null;
   initialComplaintText?: string;
   onNavigateToDecisionCenter: () => void;
   onNavigateToRAG?: () => void;
+  onRefreshTickets?: () => void;
 }
 
 export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
   locations,
   currentUser,
+  tickets: parentTickets,
   preselectedLocation,
   initialComplaintText,
   onNavigateToDecisionCenter,
-  onNavigateToRAG
+  onNavigateToRAG,
+  onRefreshTickets
 }) => {
   const [complaintText, setComplaintText] = useState(initialComplaintText || '');
   const [analyzing, setAnalyzing] = useState(false);
@@ -59,6 +67,7 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
   const [selectedLocationId, setSelectedLocationId] = useState<string>('');
   const [isManualLocation, setIsManualLocation] = useState(false);
   const [myTickets, setMyTickets] = useState<TicketItem[]>([]);
+  const [selectedTicketDetail, setSelectedTicketDetail] = useState<TicketItem | null>(null);
   const [followedTicketIds, setFollowedTicketIds] = useState<string[]>([]);
   const [knowledgeChangelog, setKnowledgeChangelog] = useState<any[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -88,17 +97,28 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
     }
   }, [preselectedLocation]);
 
-  // Load user tickets — fetch all and filter client-side so new users see their own tickets
+  // Load user tickets — sync with App state and refresh via server
   const fetchTickets = async () => {
     try {
-      const res = await apiFetch('/api/tickets');
+      const res = await apiFetch('/api/tickets', { cache: 'no-store' });
       const data = await res.json();
       const all: TicketItem[] = data.tickets || [];
       setMyTickets(all.filter(t => t.requester_id === currentUser.id || (Array.isArray(t.followers) && t.followers.includes(currentUser.id))));
+      onRefreshTickets?.();
     } catch (err) {
       console.error('Error fetching tickets:', err);
     }
   };
+
+  useEffect(() => {
+    if (parentTickets) {
+      setMyTickets(
+        parentTickets.filter(
+          t => t.requester_id === currentUser.id || (Array.isArray(t.followers) && t.followers.includes(currentUser.id))
+        )
+      );
+    }
+  }, [parentTickets, currentUser.id]);
 
   const fetchKnowledgeChangelog = async () => {
     try {
@@ -198,7 +218,7 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
         const isDeviceNotFound = data.status === 'DEVICE_NOT_FOUND' || dv?.status === 'DEVICE_NOT_FOUND';
         setSubmissionError({
           headline: isDuplicateReview
-            ? 'Possible Duplicate Incident ? Review Required'
+            ? 'Possible Duplicate Incident · Review Required'
             : isDeviceNotFound
               ? (dv?.headline || 'Object / Device Not Found in Selected Venue')
               : (data.recommendation ? 'Submission Blocked by Operations Review' : 'Submission Blocked'),
@@ -829,9 +849,11 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
                         {t.ticket_id}
                       </span>
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        t.status === 'RESOLVED' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                        (t.status === 'RESOLVED' || t.status === 'CLOSED_VERIFIED') ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
+                        t.status === 'WORK_SUBMITTED' ? 'bg-amber-950 text-amber-300 border border-amber-700' :
+                        t.status === 'IN_PROGRESS' ? 'bg-violet-950 text-violet-300 border border-violet-800' :
                         t.status === 'ASSIGNED' ? 'bg-sky-950 text-sky-400 border border-sky-800' :
-                        t.status === 'PENDING_APPROVAL' ? 'bg-amber-950 text-amber-400 border border-amber-800 animate-pulse' :
+                        t.status === 'PENDING_APPROVAL' ? 'bg-amber-950 text-amber-400 border border-amber-800' :
                         'bg-slate-800 text-slate-300'
                       }`}>
                         {t.status === 'REMOVED' ? 'Removed by Admin' : t.status.replaceAll('_', ' ')}
@@ -842,9 +864,19 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
                       {t.title}
                     </div>
 
-                    <div className="flex items-center space-x-1.5 text-slate-400 text-[11px]">
-                      <MapPin className="w-3 h-3 text-slate-500" />
-                      <span>{t.location_snapshot}</span>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-400 text-[11px]">
+                      <span className="inline-flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-slate-500" />
+                        {t.location_snapshot}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <User className="w-3 h-3 text-slate-500" />
+                        {t.requester_name || currentUser.name}
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <Calendar className="w-3 h-3 text-slate-500" />
+                        {new Date(t.created_at).toLocaleString()}
+                      </span>
                     </div>
 
                     {t.status === 'REMOVED' && t.removal_reason && (
@@ -897,8 +929,15 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
                     )}
 
                     <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1 border-t border-slate-900">
-                      <span>Priority: {t.priority}</span>
-                      <span>{new Date(t.created_at).toLocaleDateString()}</span>
+                      <span>Priority: {t.priority}{t.assigned_staff_name ? ` · Tech: ${t.assigned_staff_name}` : ''}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedTicketDetail(t)}
+                        className="inline-flex items-center gap-1 text-amber-400 hover:underline font-semibold cursor-pointer"
+                      >
+                        <Eye className="w-3 h-3" />
+                        <span>Open Details</span>
+                      </button>
                     </div>
                   </div>
                 ))
@@ -926,6 +965,8 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
           </section>
         </div>
       </div>
+
+      <TicketDetailsModal ticket={selectedTicketDetail} onClose={() => setSelectedTicketDetail(null)} />
     </div>
   );
 };

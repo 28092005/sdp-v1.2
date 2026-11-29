@@ -6,7 +6,6 @@ import {
   Wrench, 
   Wifi, 
   BookOpen, 
-  Copy, 
   Search, 
   CheckCircle2, 
   ArrowRight,
@@ -135,18 +134,6 @@ export const MultiAgentInspector: React.FC<MultiAgentInspectorProps> = ({ onRunS
           <p className="text-xs text-slate-300 mt-1">
             Understand which agent handles your query and verify how <strong>duplicate detection</strong>, location resolution, and specialist routing execute.
           </p>
-        </div>
-
-        {/* Quick Duplicate Detection Test Button */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => onRunScenario('The projector is not working in MB106.', 'complaint')}
-            className="px-3.5 py-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold rounded-xl flex items-center space-x-1.5 transition-all shadow cursor-pointer"
-            title="Tests Duplicate Detection on historical ticket TCK-2026-001"
-          >
-            <Copy className="w-4 h-4 text-amber-400" />
-            <span>Test Duplicate Detection</span>
-          </button>
         </div>
       </div>
 

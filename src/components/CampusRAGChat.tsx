@@ -45,14 +45,11 @@ const INSUFFICIENT = 'Not sufficient official information found in the campus kn
 export const CampusRAGChat: React.FC<{
   initialPrompt?: string;
   onEscalateToTicket?: () => void;
-  onTicketEscalated?: () => void;
-}> = ({ initialPrompt = '', onEscalateToTicket, onTicketEscalated }) => {
+}> = ({ initialPrompt = '', onEscalateToTicket }) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState(initialPrompt);
   const [isLoading, setIsLoading] = useState(false);
-  const [escalatingId, setEscalatingId] = useState<string | null>(null);
   const [error, setError] = useState('');
-  const [provenance, setProvenance] = useState<'OFFICIAL_KLE' | 'SYNTHETIC_DEMO' | 'UPLOADED'>('OFFICIAL_KLE');
   const [conversationId] = useState(() => crypto.randomUUID());
 
   const suggestedQuestions = [
@@ -65,7 +62,7 @@ export const CampusRAGChat: React.FC<{
     const response = await apiFetch('/api/assistant', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provenance, conversationId, ...body })
+      body: JSON.stringify({ provenance: 'ALL', conversationId, ...body })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'The campus assistant could not answer right now.');
@@ -113,50 +110,6 @@ export const CampusRAGChat: React.FC<{
       setError(err instanceof Error ? err.message : 'The campus assistant could not answer right now.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const escalateQuestion = async (targetMessage: Message) => {
-    const question = (targetMessage.sourceQuestion || '').trim();
-    if (!question || escalatingId || targetMessage.escalatedTicketId) return;
-    setEscalatingId(targetMessage.id);
-    setError('');
-    try {
-      const response = await apiFetch('/api/knowledge/escalate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, conversationId })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Could not escalate this question.');
-
-      if (data.alreadyAnswered && data.qa) {
-        setMessages(previous => previous.map(item => item.id === targetMessage.id ? {
-          ...item,
-          text: data.qa.answer,
-          grounded: true,
-          citations: [{
-            title: data.qa.sourceTitle || `Admin Verified Answer (${data.qa.ticketId})`,
-            source_url: '',
-            provenance: data.qa.provenance || 'OFFICIAL_KLE',
-            excerpt: String(data.qa.answer || '').slice(0, 260),
-            confidence: 1
-          }]
-        } : item));
-        return;
-      }
-
-      if (data.ticket?.ticket_id) {
-        setMessages(previous => previous.map(item => item.id === targetMessage.id ? {
-          ...item,
-          escalatedTicketId: data.ticket.ticket_id
-        } : item));
-        onTicketEscalated?.();
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not escalate this question.');
-    } finally {
-      setEscalatingId(null);
     }
   };
 
@@ -253,18 +206,9 @@ export const CampusRAGChat: React.FC<{
           <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400"><Bot className="w-6 h-6" /></div>
           <div>
             <h1 className="text-xl font-black text-white">Campus Assistant</h1>
-            <p className="text-xs text-slate-400 mt-1">Ask for grounded campus guidance or describe an issue to file a ticket.</p>
+            <p className="text-xs text-slate-400 mt-1">Automatically searches all official KLE documents, SOPs, uploaded files, Qdrant vectors, and MongoDB knowledge records.</p>
           </div>
         </div>
-        <label className="text-xs text-slate-400">
-          Source scope
-          <select value={provenance} onChange={event => setProvenance(event.target.value as typeof provenance)}
-            className="ml-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white">
-            <option value="OFFICIAL_KLE">Official KLE</option>
-            <option value="SYNTHETIC_DEMO">Synthetic demo SOPs</option>
-            <option value="UPLOADED">Uploaded sources</option>
-          </select>
-        </label>
       </header>
 
       {error && <div role="alert" className="rounded-xl border border-rose-800 bg-rose-950 p-3 text-sm text-rose-200">{error}</div>}
@@ -371,27 +315,6 @@ export const CampusRAGChat: React.FC<{
                     );
                   })}
                 </div>
-              )}
-              {message.sender === 'assistant' && message.grounded === false && !message.complaintDraft && (
-                message.escalatedTicketId ? (
-                  <div className="mt-3 rounded-lg border border-emerald-700 bg-emerald-950/50 p-3 text-xs text-emerald-200">
-                    Escalated to Admin as ticket <strong className="font-mono">{message.escalatedTicketId}</strong>. Once answered, the Campus AI will answer this question directly.
-                    {onEscalateToTicket && (
-                      <button type="button" onClick={onEscalateToTicket} className="ml-3 font-bold underline cursor-pointer">
-                        Open My Tickets
-                      </button>
-                    )}
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    disabled={escalatingId === message.id || !message.sourceQuestion}
-                    onClick={() => void escalateQuestion(message)}
-                    className="mt-3 rounded-lg border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-300 hover:bg-amber-500/10 disabled:opacity-50 cursor-pointer"
-                  >
-                    {escalatingId === message.id ? 'Creating Escalation Ticket...' : 'Escalate as a ticket'}
-                  </button>
-                )
               )}
               <div className="mt-3 flex items-center gap-2 text-[10px] text-slate-500">
                 <span>{message.timestamp}</span>

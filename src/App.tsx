@@ -13,7 +13,6 @@ import { CampusLayoutManager } from './components/CampusLayoutManager.tsx';
 import { KnowledgeBaseManager } from './components/KnowledgeBaseManager.tsx';
 import { AdminUserManagement } from './components/AdminUserManagement.tsx';
 import { ActivityLog } from './components/ActivityLog.tsx';
-import { EvaluationSuite } from './components/EvaluationSuite.tsx';
 
 // Role Dashboards
 import { StudentDashboard } from './components/dashboards/StudentDashboard.tsx';
@@ -436,10 +435,6 @@ function AppContent() {
           <CampusRAGChat
             initialPrompt={campusChatPrompt}
             onEscalateToTicket={() => handleTabChange('complaint')}
-            onTicketEscalated={() => {
-              void fetchTickets();
-              void fetchNotifications();
-            }}
           />
         )}
 
@@ -451,9 +446,11 @@ function AppContent() {
           <ComplaintPortal
             locations={locations}
             currentUser={currentUser}
+            tickets={tickets}
             preselectedLocation={preselectedComplaintLocation}
             onNavigateToDecisionCenter={() => handleTabChange('decision-center')}
             onNavigateToRAG={() => handleTabChange('rag-chat')}
+            onRefreshTickets={fetchTickets}
           />
         )}
 
@@ -480,10 +477,6 @@ function AppContent() {
 
         {activeTab === 'knowledge-base' && currentUser.role === 'admin' && (
           <KnowledgeBaseManager currentUser={currentUser} />
-        )}
-
-        {activeTab === 'evaluator' && currentUser.role === 'admin' && (
-          <EvaluationSuite />
         )}
 
         {activeTab === 'activity-log' && <ActivityLog />}

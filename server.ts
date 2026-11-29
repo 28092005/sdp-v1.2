@@ -235,8 +235,13 @@ app.get('/api/health', (_req, res) => {
 app.get('/api/knowledge/status', requireAuth, (_req, res) => {
   res.json({ services: getKnowledgeConfigStatus(), crawling: { enabled: false, reason: 'Live web crawling is not implemented.' } });
 });
-app.get('/api/audit-log', requireAuth, requireAdmin, async (_req, res) => {
-  await db.refreshCollection('audit_logs');
+app.get('/api/audit-log', requireAuth, async (req, res) => {
+  const actor = currentUser(req);
+  if (!['admin', 'faculty'].includes(actor.role)) {
+    res.status(403).json({ error: 'Only administrators and faculty can view the campus activity log.' });
+    return;
+  }
+  await Promise.all([db.refreshCollection('audit_logs'), db.refreshCollection('users')]);
   const users = db.getCollection<AuthUser>('users');
   const entries = db.getCollection<any>('audit_logs')
     .slice().sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()).slice(0, 200)
@@ -245,7 +250,7 @@ app.get('/api/audit-log', requireAuth, requireAdmin, async (_req, res) => {
       performedBy: users.find(user => user.id === entry.performedBy)?.name || entry.performedBy
     }));
   res.setHeader('Cache-Control', 'no-store');
-  res.json({ entries });
+  res.json({ entries, langSmithEnabled: getKnowledgeConfigStatus().langSmithEnabled });
 });
 app.get('/api/knowledge/documents', requireAuth, async (_req, res) => {
   try { res.json({ documents: await listKnowledgeDocuments() }); }
@@ -343,13 +348,13 @@ app.get('/api/knowledge/changelog', requireAuth, async (_req, res) => {
 app.delete('/api/knowledge/documents/:documentId', requireAuth, requireAdmin, requireKnowledgeAdmin, async (req, res) => {
   const requestId = randomUUID();
   try {
-    const id = z.string().uuid().parse(req.params.documentId);
+    const id = z.string().trim().min(1).max(200).parse(req.params.documentId);
     const reason = z.string().trim().min(5).max(1000).safeParse(req.body?.reason || req.header('x-removal-reason'));
     if (!reason.success) return res.status(400).json({ error: 'A mandatory removal reason is required (minimum 5 characters).' });
     const docs = await listKnowledgeDocuments();
     const before = docs.find((doc: any) => doc.documentId === id);
     const deleted = await deleteKnowledgeDocument(id);
-    if (!deleted) return res.status(404).json({ error: 'Indexed document not found.' });
+    if (!deleted) return res.status(404).json({ error: 'Document not found in MongoDB or Qdrant.' });
     const actor = currentUser(req);
     db.logAudit('DELETE_KNOWLEDGE_DOCUMENT', 'KnowledgeDocument', id, actor.id, `Deleted indexed knowledge document ${id}. Reason: ${reason.data}`);
     db.insertOne('kb_changelog', { id: `KB_${randomUUID()}`, documentId: id, title: before?.title || before?.filename || id, action: 'REMOVED', reason: reason.data, updatedAt: new Date().toISOString(), performedBy: actor.id });
@@ -603,7 +608,7 @@ app.post('/api/assistant', requireAuth, requireNotPendingStaff, chatRateLimit, a
   const parsed = z.object({
     message: z.string().trim().min(1).max(4000),
     conversationId: z.string().uuid().optional(),
-    provenance: z.enum(['OFFICIAL_KLE', 'SYNTHETIC_DEMO', 'UPLOADED']).default('OFFICIAL_KLE'),
+    provenance: z.enum(['ALL', 'OFFICIAL_KLE', 'SYNTHETIC_DEMO', 'UPLOADED']).default('ALL'),
     action: z.enum(['prepare', 'confirm']).default('prepare'),
     locationId: z.string().trim().optional(),
     forceSeparate: z.boolean().optional(),
@@ -779,13 +784,32 @@ app.get('/api/staff', requireAuth, requireAdmin, (_req, res) => {
   res.json({ staff: db.getCollection('staff') });
 });
 app.get('/api/tickets', requireAuth, async (req, res) => {
-  await db.refreshCollection('tickets');
-  await db.refreshCollection('staff');
+  await Promise.all([
+    db.refreshCollection('tickets'),
+    db.refreshCollection('staff'),
+    db.refreshCollection('users')
+  ]);
   const user = currentUser(req);
-  const tickets = db.getCollection<any>('tickets');
+  const users = db.getCollection<AuthUser>('users');
+  const staffList = db.getCollection<any>('staff');
+  const userById = new Map(users.map(u => [u.id, u]));
+  const staffById = new Map(staffList.map(s => [s.staff_id, s]));
+
+  const tickets = db.getCollection<any>('tickets').map(ticket => {
+    const requester = userById.get(ticket.requester_id);
+    const assignedStaff = ticket.assigned_staff_id ? staffById.get(ticket.assigned_staff_id) : undefined;
+    const assignedUser = ticket.assigned_staff_id ? userById.get(ticket.assigned_staff_id) : undefined;
+    return {
+      ...ticket,
+      requester_name: ticket.requester_name || requester?.name || ticket.requester_id,
+      requester_department: ticket.requester_department || requester?.department || '',
+      assigned_staff_name: ticket.assigned_staff_name || assignedStaff?.full_name || assignedUser?.name || undefined
+    };
+  });
+
   if (user.role === 'admin') return res.json({ tickets });
   if (user.role === 'technician') {
-    const staffIds = db.getCollection<any>('staff').filter(staff => staff.user_id === user.id).map(staff => staff.staff_id);
+    const staffIds = staffList.filter(staff => staff.user_id === user.id).map(staff => staff.staff_id);
     const assignedTickets = tickets.filter(ticket => staffIds.includes(ticket.assigned_staff_id) || ticket.assigned_staff_id === user.id);
     return res.json({ tickets: assignedTickets.map(({ requester_email: _requesterEmail, ...ticket }) => ticket) });
   }

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { UserRole, UserProfile } from '../types.ts';
 import { useTheme } from '../context/ThemeContext.tsx';
 import { 
@@ -13,7 +13,6 @@ import {
   LogOut, 
   LayoutDashboard,
   Users,
-  FlaskConical,
   Sun,
   Moon
 } from 'lucide-react';
@@ -36,7 +35,6 @@ const TAB_DETAILS: Record<Exclude<AppTab, 'dashboard'>, { label: string; icon: R
   'user-management': { label: 'User & Role Access', icon: Users },
   'layout-manager': { label: 'Campus Layout', icon: Layers },
   'knowledge-base': { label: 'Knowledge Base', icon: Database },
-  evaluator: { label: 'Evaluation Suite', icon: FlaskConical },
   'pending-approval': { label: 'Pending Approval', icon: ShieldCheck },
   'activity-log': { label: 'Activity Log', icon: ShieldCheck }
 };

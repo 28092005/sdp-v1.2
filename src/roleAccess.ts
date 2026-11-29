@@ -10,7 +10,6 @@ export type AppTab =
   | 'user-management'
   | 'layout-manager'
   | 'knowledge-base'
-  | 'evaluator'
   | 'pending-approval'
   | 'activity-log';
 
@@ -18,9 +17,9 @@ export type AppTab =
 // reserved for administrators and are also guarded by the server.
 export const ROLE_TABS: Record<UserRole, readonly AppTab[]> = {
   student: ['dashboard', 'explorer', 'rag-chat', 'complaint'],
-  faculty: ['dashboard', 'explorer', 'rag-chat', 'complaint'],
+  faculty: ['dashboard', 'explorer', 'rag-chat', 'complaint', 'activity-log'],
   technician: ['dashboard', 'complaint'],
-  admin: ['dashboard', 'decision-center', 'user-management', 'layout-manager', 'knowledge-base', 'evaluator', 'activity-log'],
+  admin: ['dashboard', 'decision-center', 'user-management', 'layout-manager', 'knowledge-base', 'activity-log'],
   // pending_staff can only see the holding page
   pending_staff: ['pending-approval']
 };

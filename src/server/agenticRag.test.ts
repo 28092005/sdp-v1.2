@@ -179,3 +179,23 @@ test('admin-verified knowledge_qa answers exact and rephrased questions directly
     db.deleteOne('knowledge_qa', 'qaId', qaId);
   }
 });
+
+test('workflow defaults to ALL provenance and retrieves across all knowledge sources', async () => {
+  let seenProvenance: string | undefined;
+  const workflow = createQuestionWorkflow({
+    ...adapters(),
+    retrieve: async (_q, provenance) => {
+      seenProvenance = provenance;
+      return [new Document({
+        pageContent: '7th sem time table: Dec 5 CIPE EXAM, Dec 7 BDA EXAM, Dec 11 CNS EXAM, 2 to 5 PM.',
+        metadata: { score: 0.9, title: '7th sem time table', provenance: 'UPLOADED', sourceUrl: 'uploaded://campus/7th_sem.txt' }
+      })];
+    },
+    generate: async () => 'Exams are Dec 5 CIPE, Dec 7 BDA, Dec 11 CNS from 2 to 5 PM [S1].',
+    persist: async () => undefined
+  });
+  const res = await workflow({ message: '7th sem time table', provenance: 'ALL', userRole: 'student' });
+  assert.equal(seenProvenance, 'ALL');
+  assert.equal(res.grounded, true);
+  assert.equal(res.citations[0]?.provenance, 'UPLOADED');
+});

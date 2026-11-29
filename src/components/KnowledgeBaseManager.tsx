@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, ExternalLink, FileText, RefreshCw, ShieldCheck, Trash2, UploadCloud } from 'lucide-react';
+import { Download, ExternalLink, FileText, RefreshCw, ShieldCheck, Trash2, UploadCloud, X } from 'lucide-react';
 import { apiFetch } from '../apiFetch.ts';
 import { UserProfile } from '../types.ts';
 
@@ -20,6 +20,7 @@ type ServiceStatus = {
   mongoConfigured: boolean;
   qdrantConfigured: boolean;
   adminSecretConfigured: boolean;
+  langSmithEnabled?: boolean;
   uploadLimitBytes: number;
 };
 
@@ -34,6 +35,8 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<KnowledgeDocument | null>(null);
+  const [removalReason, setRemovalReason] = useState('');
 
   const refresh = async () => {
     setRefreshing(true);
@@ -106,10 +109,10 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
     } finally { setBusy(false); }
   };
 
-  const removeDocument = async (documentId: string) => {
-    const reason = window.prompt('Enter a reason for removing this knowledge document (at least 5 characters):');
-    if (reason === null) return;
-    if (reason.trim().length < 5) {
+  const confirmRemoveDocument = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!pendingDeleteDoc) return;
+    if (removalReason.trim().length < 5) {
       setError('Enter a removal reason of at least 5 characters.');
       setNotice('');
       return;
@@ -123,14 +126,16 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
     setNotice('');
     setError('');
     try {
-      const response = await apiFetch('/api/knowledge/documents/' + encodeURIComponent(documentId), {
+      const response = await apiFetch('/api/knowledge/documents/' + encodeURIComponent(pendingDeleteDoc.documentId), {
         method: 'DELETE',
         headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reason: reason.trim() })
+        body: JSON.stringify({ reason: removalReason.trim() })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Delete failed.');
-      setNotice('Document and its indexed vectors were removed.');
+      setNotice(`Removed "${pendingDeleteDoc.filename}" and cleaned up all vectors from Qdrant and MongoDB.`);
+      setPendingDeleteDoc(null);
+      setRemovalReason('');
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Delete failed.');
@@ -141,7 +146,7 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
     const fields: (keyof KnowledgeDocument)[] = ['documentId', 'filename', 'title', 'provenance', 'status', 'chunkCount', 'createdAt'];
     const csvCell = (value: unknown) => {
       const text = String(value ?? '');
-      return /[\",\r\n]/.test(text) ? `\"${text.replace(/\"/g, '\"\"')}\"` : text;
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
     const content = format === 'json'
       ? JSON.stringify(document, null, 2)
@@ -164,7 +169,8 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
     ['Gemini', status?.geminiConfigured],
     ['MongoDB', status?.mongoConfigured],
     ['Qdrant', status?.qdrantConfigured],
-    ['Admin Secret Key', status?.adminSecretConfigured]
+    ['Admin Secret Key', status?.adminSecretConfigured],
+    ['LangSmith Tracing', status?.langSmithEnabled]
   ] as const;
 
   return (
@@ -176,13 +182,13 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
             Upload approved UTF-8 Markdown or text files, or index the bundled campus documents. Maximum size: 5 MiB.
           </p>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
           {serviceItems.map(([label, ready]) => (
             <div key={label} className="rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-xs">
-              <span className={ready ? 'text-emerald-300' : 'text-amber-300'}>
+              <span className={ready ? 'text-emerald-300 font-semibold' : 'text-amber-300 font-semibold'}>
                 {ready ? 'Configured' : 'Not configured'}
               </span>
-              <span className="text-slate-400"> Â· {label}</span>
+              <span className="text-slate-400"> · {label}</span>
             </div>
           ))}
         </div>
@@ -231,8 +237,8 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
             </label>
           </div>
           <button disabled={busy || !token || !file}
-            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 disabled:opacity-50">
-            {busy ? 'Workingâ€¦' : 'Upload and index'}
+            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-slate-950 disabled:opacity-50 cursor-pointer">
+            {busy ? 'Working…' : 'Upload and index'}
           </button>
         </form>
 
@@ -242,8 +248,8 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
             The bundled folders contain the existing official campus Markdown and clearly labeled synthetic demo SOPs. They are sent to Gemini for embeddings only when you run indexing.
           </p>
           <button onClick={syncBundled} disabled={busy || !token}
-            className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-            {busy ? 'Workingâ€¦' : 'Index bundled documents'}
+            className="rounded-lg border border-slate-700 bg-slate-950 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 cursor-pointer">
+            {busy ? 'Working…' : 'Index bundled documents'}
           </button>
           <p className="text-xs text-slate-500">
             The server verifies ADMIN_SECRET_KEY independently of the logged-in admin role. Live crawling is disabled.
@@ -251,11 +257,47 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
         </div>
       </section>
 
+      {pendingDeleteDoc && (
+        <form onSubmit={confirmRemoveDocument} className="rounded-2xl border border-rose-500/60 bg-rose-950/30 p-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-rose-200">Confirm Document Removal</h3>
+              <p className="text-xs text-slate-300 mt-0.5">
+                Removing <strong>{pendingDeleteDoc.filename}</strong> ({pendingDeleteDoc.status}) deletes its vectors in Qdrant and metadata in MongoDB.
+              </p>
+            </div>
+            <button type="button" onClick={() => { setPendingDeleteDoc(null); setRemovalReason(''); }} className="text-slate-400 hover:text-white cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input
+              type="text"
+              value={removalReason}
+              onChange={e => setRemovalReason(e.target.value)}
+              placeholder="Mandatory removal reason (min 5 characters, e.g. Outdated rules or duplicate file)"
+              className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              required
+            />
+            <button
+              type="submit"
+              disabled={busy || removalReason.trim().length < 5 || !token.trim()}
+              className="rounded-lg bg-rose-600 hover:bg-rose-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+            >
+              {busy ? 'Removing…' : 'Confirm Removal'}
+            </button>
+          </div>
+          {!token.trim() && (
+            <p className="text-[11px] text-amber-300">Enter the Admin Secret Key in the Upload section above to authorize removal.</p>
+          )}
+        </form>
+      )}
+
       <section className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <h2 className="font-bold text-white flex items-center gap-2"><FileText className="w-4 h-4 text-amber-400" /> Indexed documents ({documents.length})</h2>
           <button type="button" onClick={() => void refresh()} disabled={busy || refreshing} aria-label="Refresh document list" title={refreshing ? 'Refreshing documents…' : 'Refresh document list'}
-            className="rounded-lg border border-slate-700 p-2 text-slate-300 disabled:opacity-50">{refreshing ? 'Refreshing…' : <RefreshCw className="w-4 h-4" />}</button>
+            className="rounded-lg border border-slate-700 p-2 text-slate-300 disabled:opacity-50 cursor-pointer">{refreshing ? 'Refreshing…' : <RefreshCw className="w-4 h-4" />}</button>
         </div>
         {documents.length === 0 ? (
           <p className="rounded-lg border border-dashed border-slate-700 p-6 text-center text-sm text-slate-400">
@@ -272,12 +314,26 @@ export const KnowledgeBaseManager: React.FC<KnowledgeBaseManagerProps> = () => {
                   <tr key={document.documentId} className="border-b border-slate-800/70 text-slate-300">
                     <td className="p-2"><div className="font-semibold">{document.title}</div><div className="text-slate-500">{document.filename}</div></td>
                     <td className="p-2">{document.provenance}</td>
-                    <td className="p-2">{document.chunkCount ?? 'â€”'}</td>
-                    <td className="p-2">{document.status}</td>
-                    <td className="p-2 flex items-center gap-2">
-                      <button onClick={() => exportDocument(document, 'json')} className="inline-flex items-center gap-1 text-sky-300" title="Export JSON"><Download className="w-3 h-3" /> JSON</button>
-                      <button onClick={() => exportDocument(document, 'csv')} className="inline-flex items-center gap-1 text-emerald-300" title="Export CSV"><Download className="w-3 h-3" /> CSV</button>
-                      <button type="button" disabled={busy || document.status !== 'indexed'} onClick={() => void removeDocument(document.documentId)} className="inline-flex items-center gap-1 text-rose-300 disabled:opacity-40" title={document.status !== 'indexed' ? 'Only indexed documents can be removed' : 'Remove document and vectors'}>
+                    <td className="p-2">{document.chunkCount ?? '—'}</td>
+                    <td className="p-2">
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                        document.status === 'indexed'
+                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                          : 'bg-rose-950 text-rose-300 border border-rose-800'
+                      }`}>
+                        {document.status}
+                      </span>
+                    </td>
+                    <td className="p-2 flex items-center gap-3">
+                      <button type="button" onClick={() => exportDocument(document, 'json')} className="inline-flex items-center gap-1 text-sky-300 cursor-pointer" title="Export JSON"><Download className="w-3 h-3" /> JSON</button>
+                      <button type="button" onClick={() => exportDocument(document, 'csv')} className="inline-flex items-center gap-1 text-emerald-300 cursor-pointer" title="Export CSV"><Download className="w-3 h-3" /> CSV</button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => { setPendingDeleteDoc(document); setRemovalReason(''); setError(''); setNotice(''); }}
+                        className="inline-flex items-center gap-1 text-rose-300 hover:text-rose-200 disabled:opacity-40 cursor-pointer"
+                        title="Remove document and vectors from Qdrant and MongoDB"
+                      >
                         <Trash2 className="w-3 h-3" /> Remove
                       </button>
                     </td>
