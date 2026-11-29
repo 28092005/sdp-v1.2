@@ -1,0 +1,37 @@
+[
+  {
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "name": "Main Academic Building",
+    "campusId": "CAMPUS_BELAGAVI",
+    "totalFloors": 3,
+    "description": "Classrooms MB104-MB107, MB205-MB208, computing labs, and departments."
+  },
+  {
+    "buildingId": "BLD_ADMIN",
+    "name": "Silver Jubilee Administrative Building",
+    "campusId": "CAMPUS_BELAGAVI",
+    "totalFloors": 3,
+    "description": "Director office, registrar, admissions, accounts."
+  },
+  {
+    "buildingId": "BLD_LIBRARY",
+    "name": "Jnana Chetana Library Complex",
+    "campusId": "CAMPUS_BELAGAVI",
+    "totalFloors": 2,
+    "description": "Central library, book bank, reference room, and digital lab."
+  },
+  {
+    "buildingId": "HOSTEL_BLOCK",
+    "name": "Student Residential Hostels",
+    "campusId": "CAMPUS_BELAGAVI",
+    "totalFloors": 4,
+    "description": "Senior boys hostel, junior boys hostel, and mess."
+  },
+  {
+    "buildingId": "EXTERIOR",
+    "name": "Campus Grounds & External Facilities",
+    "campusId": "CAMPUS_BELAGAVI",
+    "totalFloors": 1,
+    "description": "Main gate, sports grounds, parking, canteen, bank, and garden."
+  }
+]

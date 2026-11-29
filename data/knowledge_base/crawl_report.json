@@ -1,0 +1,14 @@
+{
+  "target_domain": "https://www.kletech.ac.in/belagavi/",
+  "last_crawl_timestamp": "2026-10-09T08:00:00Z",
+  "crawl_status": "COMPLETED",
+  "total_urls_evaluated": 12,
+  "successful_pages": 10,
+  "failed_pages": 2,
+  "skipped_pages": 0,
+  "conflicts_detected": 0,
+  "documents_indexed": 10,
+  "rate_limit_delay_ms": 750,
+  "user_agent": "KLE-Campus-Operations-RAG-Crawler/1.0 (+research-prototype)",
+  "compliance_notes": "Respects robots.txt, restricts crawl to public /belagavi/ subpath, no login bypass or aggressive concurrency."
+}

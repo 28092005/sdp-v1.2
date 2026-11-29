@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="100%" height="100%">
+  <defs>
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4a6b82"/>
+      <stop offset="100%" stop-color="#7ea6c4"/>
+    </linearGradient>
+    <linearGradient id="grassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2d5a27"/>
+      <stop offset="50%" stop-color="#3d7a35"/>
+      <stop offset="100%" stop-color="#244b20"/>
+    </linearGradient>
+    <linearGradient id="pavingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#c9beaa"/>
+      <stop offset="100%" stop-color="#a89a84"/>
+    </linearGradient>
+    <linearGradient id="academicFacade" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="50%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Campus Ground & Foliage -->
+  <rect width="1200" height="700" fill="url(#grassGrad)"/>
+
+  <!-- Surrounding Roadways & Access Paths -->
+  <path d="M 0,400 Q 300,380 600,420 T 1200,380 L 1200,500 Q 600,530 0,480 Z" fill="#64748b" opacity="0.4"/>
+  <path d="M 500,420 L 700,420 L 750,700 L 450,700 Z" fill="url(#pavingGrad)"/>
+
+  <!-- Central Circular Garden & Fountain -->
+  <ellipse cx="600" cy="340" rx="140" ry="85" fill="#4ade80" stroke="#166534" stroke-width="6"/>
+  <ellipse cx="600" cy="340" rx="90" ry="50" fill="#22c55e"/>
+  <ellipse cx="600" cy="340" rx="35" ry="20" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+
+  <!-- Left Quad Wing - Workshop & Exploration -->
+  <polygon points="120,240 320,180 340,320 140,380" fill="#cbd5e1" stroke="#334155" stroke-width="3"/>
+  <rect x="150" y="210" width="140" height="80" fill="#94a3b8" transform="skewY(-16)"/>
+  <text x="210" y="270" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f172a" text-anchor="middle">IDEA Lab / Workshop</text>
+
+  <!-- Main Academic Block - Massive U-Shaped Complex -->
+  <!-- Center Main Portal -->
+  <polygon points="420,120 780,120 780,240 420,240" fill="#e2e8f0" stroke="#1e293b" stroke-width="4"/>
+  <!-- Maroon Entrance Portal & Architectural Frame -->
+  <rect x="540" y="140" width="120" height="100" fill="#881337" stroke="#4c0519" stroke-width="4"/>
+  <rect x="560" y="160" width="80" height="80" fill="#0284c7" opacity="0.85"/>
+  <text x="600" y="195" font-family="sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">ACADEMIC</text>
+  <text x="600" y="212" font-family="sans-serif" font-size="13" font-weight="bold" fill="#ffffff" text-anchor="middle">BLOCK</text>
+
+  <!-- Left Wing Classrooms (MB104-107, CS & Labs) -->
+  <polygon points="260,160 420,130 420,240 260,270" fill="url(#academicFacade)" stroke="#334155" stroke-width="3"/>
+  <!-- Windows -->
+  <g fill="#0284c7" opacity="0.75">
+    <rect x="280" y="170" width="25" height="18"/>
+    <rect x="315" y="165" width="25" height="18"/>
+    <rect x="350" y="160" width="25" height="18"/>
+    <rect x="385" y="155" width="25" height="18"/>
+    <rect x="280" y="200" width="25" height="18"/>
+    <rect x="315" y="195" width="25" height="18"/>
+    <rect x="350" y="190" width="25" height="18"/>
+    <rect x="385" y="185" width="25" height="18"/>
+    <rect x="280" y="230" width="25" height="18"/>
+    <rect x="315" y="225" width="25" height="18"/>
+    <rect x="350" y="220" width="25" height="18"/>
+    <rect x="385" y="215" width="25" height="18"/>
+  </g>
+
+  <!-- Right Wing (MB205-208, ECE & Labs) -->
+  <polygon points="780,130 960,160 960,270 780,240" fill="url(#academicFacade)" stroke="#334155" stroke-width="3"/>
+  <g fill="#0284c7" opacity="0.75">
+    <rect x="800" y="155" width="25" height="18"/>
+    <rect x="835" y="160" width="25" height="18"/>
+    <rect x="870" y="165" width="25" height="18"/>
+    <rect x="905" y="170" width="25" height="18"/>
+    <rect x="800" y="185" width="25" height="18"/>
+    <rect x="835" y="190" width="25" height="18"/>
+    <rect x="870" y="195" width="25" height="18"/>
+    <rect x="905" y="200" width="25" height="18"/>
+  </g>
+
+  <!-- Silver Jubilee Building & Jnana Chetana Library Complex (East Pavilion) -->
+  <polygon points="980,200 1140,240 1120,400 960,360" fill="#f8fafc" stroke="#334155" stroke-width="3"/>
+  <path d="M 1000,260 Q 1060,250 1100,270 L 1100,340 Q 1050,320 1000,340 Z" fill="#ea580c" opacity="0.9"/>
+  <text x="1050" y="305" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff" text-anchor="middle">LIBRARY &amp; ADMIN</text>
+
+  <!-- Student Parking Zone Left -->
+  <rect x="60" y="460" width="180" height="110" rx="8" fill="#475569" stroke="#94a3b8" stroke-width="2"/>
+  <text x="150" y="520" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff" text-anchor="middle">Student Parking (PARK_STUDENT)</text>
+
+  <!-- Main Entrance Gate Banner -->
+  <rect x="520" y="650" width="160" height="40" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
+  <text x="600" y="675" font-family="sans-serif" font-size="14" font-weight="bold" fill="#fbbf24" text-anchor="middle">MAIN GATE (GATE_MAIN)</text>
+
+  <!-- Trees & Greenery Canopies -->
+  <g fill="#15803d">
+    <circle cx="220" cy="410" r="30"/>
+    <circle cx="260" cy="430" r="35"/>
+    <circle cx="380" cy="380" r="28"/>
+    <circle cx="440" cy="440" r="34"/>
+    <circle cx="760" cy="430" r="36"/>
+    <circle cx="820" cy="380" r="29"/>
+    <circle cx="940" cy="420" r="32"/>
+    <circle cx="1020" cy="460" r="38"/>
+  </g>
+
+  <!-- Campus Header Overlay Badge -->
+  <rect x="20" y="20" width="620" height="60" rx="10" fill="#0f172a" opacity="0.92"/>
+  <text x="40" y="46" font-family="system-ui, sans-serif" font-size="20" font-weight="800" fill="#ffffff">KLE TECHNOLOGICAL UNIVERSITY</text>
+  <text x="40" y="66" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#38bdf8">Dr. M. S. Sheshgiri Campus, Belagavi — Spatial Campus Map</text>
+</svg>

@@ -1,0 +1,93 @@
+[
+  {
+    "log_id": "MNT-2026-001",
+    "ticket_id": "TCK-2026-001",
+    "asset_id": "ASSET_PROJ_MB106",
+    "location_id": "FF_MB106",
+    "service_type": "Corrective",
+    "technician_name": "Demo AV/IT Technician",
+    "action_taken": "Lamp diagnostics, HDMI cable run checked and projector filter cleaned",
+    "parts_replaced": "High-speed HDMI 15m cable",
+    "cost_inr": 1250,
+    "serviced_date": "2026-09-15",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "log_id": "MNT-2026-002",
+    "ticket_id": "TCK-2026-002",
+    "asset_id": "ASSET_AP_LAB2",
+    "location_id": "FF_LAB_2",
+    "service_type": "Network Configuration",
+    "technician_name": "Demo Network Technician",
+    "action_taken": "PoE port cycle and channel reboot to 5GHz Band 4",
+    "parts_replaced": "None",
+    "cost_inr": 0,
+    "serviced_date": "2026-09-18",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "log_id": "MNT-2026-003",
+    "ticket_id": "TCK-2026-003",
+    "asset_id": "ASSET_COOLER_CANTEEN",
+    "location_id": "FAC_CANTEEN",
+    "service_type": "Plumbing",
+    "technician_name": "Demo Plumbing Technician",
+    "action_taken": "Replaced deteriorated drain pipe hose and inlet valve seal",
+    "parts_replaced": "Braided inlet hose and 32mm drain pipe",
+    "cost_inr": 480,
+    "serviced_date": "2026-09-22",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "log_id": "MNT-2026-004",
+    "ticket_id": "TCK-2026-004",
+    "asset_id": "ASSET_XEROX_01",
+    "location_id": "FAC_XEROX",
+    "service_type": "Preventive & Roller",
+    "technician_name": "Demo Reprographics Technician",
+    "action_taken": "Feed roller refurbishment and dust cleanup",
+    "parts_replaced": "Paper feed roller set",
+    "cost_inr": 1800,
+    "serviced_date": "2026-09-26",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "log_id": "MNT-2026-005",
+    "ticket_id": "TCK-2026-005",
+    "asset_id": "ASSET_SUBSTATION_GATE",
+    "location_id": "GATE_MAIN",
+    "service_type": "Electrical Safety",
+    "technician_name": "Demo Electrical Technician",
+    "action_taken": "Short-circuit isolation and terminal box waterproofing",
+    "parts_replaced": "Industrial cable terminal lug and seal",
+    "cost_inr": 650,
+    "serviced_date": "2026-09-28",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "log_id": "MNT-2026-006",
+    "ticket_id": "TCK-2026-006",
+    "asset_id": "ASSET_FLUSH_SF_TOILET",
+    "location_id": "SF_BOYS_TOILET",
+    "service_type": "Sanitation",
+    "technician_name": "Demo Plumbing Technician",
+    "action_taken": "Replaced half-turn ceramic cartridge for leaking tap",
+    "parts_replaced": "Jaquar quarter-turn brass spindle",
+    "cost_inr": 320,
+    "serviced_date": "2026-10-01",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "log_id": "MNT-3237",
+    "ticket_id": "TCK-2026-002",
+    "asset_id": "ASSET_AP_LAB2",
+    "location_id": "FF_LAB_2",
+    "service_type": "IT & Network",
+    "technician_name": "Demo AV/IT Technician",
+    "action_taken": "Replaced PoE injector for Cisco AP and configured channel width to 40MHz on 5GHz band. Ping tested with 0% packet loss.",
+    "parts_replaced": "48V Gigabit PoE Injector",
+    "cost_inr": 850,
+    "serviced_date": "2026-10-28",
+    "provenance": "SYNTHETIC_DEMO"
+  }
+]

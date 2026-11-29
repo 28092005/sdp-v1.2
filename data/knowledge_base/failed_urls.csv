@@ -1,0 +1,3 @@
+url,attempted_at,http_status,failure_reason,category,provenance
+https://www.kletech.ac.in/belagavi/internal-erp-login/,2026-10-09T08:00:15Z,403,Restricted Access - ERP authentication required; crawler correctly abided by access control without bypassing,Administrative,OFFICIAL_KLE
+https://www.kletech.ac.in/belagavi/archive-old-curriculum-2012.pdf,2026-10-09T08:00:18Z,404,Resource not found - Deprecated URL returned 404 Not Found,Curriculum,OFFICIAL_KLE

@@ -1,0 +1,16 @@
+# Official KLE Technological University, Belagavi Campus Verified Sources
+# Crawled and Structured for RAG Knowledge Pipeline
+# Base Domain: https://www.kletech.ac.in/belagavi/
+# Crawled At: 2026-10-09T08:00:00Z
+# Provenance: OFFICIAL_KLE
+
+https://www.kletech.ac.in/belagavi/ | STATUS:200 | DOC:campus_overview.md | MD5:7b2a9e88d11c4723 | TITLE:Campus Overview and History
+https://www.kletech.ac.in/belagavi/admissions/ | STATUS:200 | DOC:programs.md | MD5:4f990ac82e185c72 | TITLE:Academic Programs and Admissions
+https://www.kletech.ac.in/belagavi/departments/ | STATUS:200 | DOC:departments.md | MD5:1b73e89cf018247a | TITLE:Academic Departments & Facilities
+https://www.kletech.ac.in/belagavi/library/ | STATUS:200 | DOC:library_rules.md | MD5:a98ec51268bb8920 | TITLE:Jnana Chetana Library & Information Center
+https://www.kletech.ac.in/belagavi/hostel/ | STATUS:200 | DOC:hostel.md | MD5:c10825eb92ffca33 | TITLE:Hostel Accommodations & Student Living
+https://www.kletech.ac.in/belagavi/sports/ | STATUS:200 | DOC:sports.md | MD5:8d1976a45bc803e1 | TITLE:Sports, Gymnasium & Physical Education
+https://www.kletech.ac.in/belagavi/transport/ | STATUS:200 | DOC:transport.md | MD5:2e008fa996cd8421 | TITLE:Campus Transportation & Parking
+https://www.kletech.ac.in/belagavi/placement/ | STATUS:200 | DOC:placement.md | MD5:95a31b26fcae394b | TITLE:Training and Placement Cell
+https://www.kletech.ac.in/belagavi/ctie/ | STATUS:200 | DOC:innovation_ctie.md | MD5:66904bcda733198f | TITLE:Innovation, Incubation & CTIE
+https://www.kletech.ac.in/belagavi/student-welfare/ | STATUS:200 | DOC:student_services.md | MD5:3a1b8e4e9cf7828d | TITLE:Student Welfare, Amenities & Campus Services

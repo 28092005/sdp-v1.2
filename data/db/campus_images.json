@@ -1,0 +1,120 @@
+[
+  {
+    "imageId": "IMG_AERIAL_CAMPUS",
+    "title": "KLE Belagavi Campus Aerial Overview",
+    "description": "High-altitude panoramic view of Dr. M. S. Sheshgiri Campus showing the main academic building, courtyard lawns, fountain, and surrounding trees.",
+    "url": "/images/kle-campus-aerial.svg",
+    "category": "campus_overview",
+    "linkedLocationIds": [
+      "GATE_MAIN",
+      "EXT_FOUNTAIN",
+      "EXT_GARDEN",
+      "BLD_MAIN_ACADEMIC",
+      "PARK_STUDENT"
+    ],
+    "landmarks": [
+      {
+        "name": "Main Gate",
+        "x": 50,
+        "y": 94,
+        "locationId": "GATE_MAIN"
+      },
+      {
+        "name": "Central Fountain",
+        "x": 50,
+        "y": 48,
+        "locationId": "EXT_FOUNTAIN"
+      },
+      {
+        "name": "Academic Block Portal",
+        "x": 50,
+        "y": 26,
+        "locationId": "BLD_MAIN_ACADEMIC"
+      },
+      {
+        "name": "Student Parking",
+        "x": 12,
+        "y": 74,
+        "locationId": "PARK_STUDENT"
+      },
+      {
+        "name": "Library & Admin Wing",
+        "x": 88,
+        "y": 44,
+        "locationId": "FAC_LIBRARY"
+      },
+      {
+        "name": "IDEA Lab & Workshop",
+        "x": 18,
+        "y": 38,
+        "locationId": "GF_EXPLORATION_LAB"
+      }
+    ],
+    "uploadedAt": "2026-10-09T08:45:06.857Z"
+  },
+  {
+    "imageId": "IMG_SILVER_JUBILEE",
+    "title": "Silver Jubilee Building & Jnana Chetana Library",
+    "description": "Modern administrative wing with curved orange facade, glass curtain wall, and the central library.",
+    "url": "/images/silver-jubilee-library.svg",
+    "category": "building",
+    "linkedLocationIds": [
+      "FAC_LIBRARY",
+      "BLD_ADMIN"
+    ],
+    "landmarks": [
+      {
+        "name": "Jnana Chetana Library",
+        "x": 18,
+        "y": 45,
+        "locationId": "FAC_LIBRARY"
+      },
+      {
+        "name": "Silver Jubilee Rotunda",
+        "x": 62,
+        "y": 42,
+        "locationId": "BLD_ADMIN"
+      },
+      {
+        "name": "Auditorium Wing",
+        "x": 91,
+        "y": 52
+      }
+    ],
+    "uploadedAt": "2026-10-09T08:45:06.857Z"
+  },
+  {
+    "imageId": "IMG_ACADEMIC_BLOCK",
+    "title": "Academic Block Quadrangle Facade",
+    "description": "Ground view of Academic Block featuring bold maroon portal, yellow accents, and lecture hall wings MB104-MB107 and MB205-MB208.",
+    "url": "/images/academic-block.svg",
+    "category": "building",
+    "linkedLocationIds": [
+      "BLD_MAIN_ACADEMIC",
+      "FLR_GROUND",
+      "FLR_FIRST",
+      "FLR_SECOND"
+    ],
+    "landmarks": [
+      {
+        "name": "Classrooms MB104-MB107 (1st Floor)",
+        "x": 16,
+        "y": 45,
+        "locationId": "FF_MB106"
+      },
+      {
+        "name": "Grand Entrance Portal",
+        "x": 35,
+        "y": 55,
+        "locationId": "GF_CENTRAL_PASSAGE"
+      },
+      {
+        "name": "Second Floor Labs & Classrooms",
+        "x": 78,
+        "y": 38,
+        "locationId": "SF_MB205"
+      }
+    ],
+    "uploadedAt": "2026-10-09T08:45:06.857Z"
+  }
+]

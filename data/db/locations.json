@@ -1,0 +1,4377 @@
+[
+  {
+    "locationId": "GATE_MAIN",
+    "displayName": "Main Entrance Gate",
+    "officialName": "KLE Tech Belagavi Main Security Gate",
+    "aliases": [
+      "Main Gate",
+      "Security Gate",
+      "Entrance",
+      "Campus Gate"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Entrance",
+    "description": "Main security check-in gate with boom barrier, guard post, and campus visitor register.",
+    "nearbyLocationIds": [
+      "EXT_FOUNTAIN",
+      "PARK_STUDENT",
+      "PARK_FACULTY",
+      "FAC_WATER_GATE"
+    ],
+    "connectedLocationIds": [
+      "EXT_FOUNTAIN",
+      "PARK_STUDENT",
+      "FAC_CANARA_BANK"
+    ],
+    "navigationInstructions": "Enter from Angol-Majagaon Road. Guard booth is on the right side.",
+    "coordinates": {
+      "x": 50,
+      "y": 94
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "switchboard",
+        "label": "Main LT Electrical Distribution Panel (415V)",
+        "category": "Electrical",
+        "quantity": 1,
+        "assetId": "ASSET_SUBSTATION_GATE",
+        "model": "L&T Substation 415V",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Main Gate Boom Barrier & ANPR CCTV",
+        "category": "Security & Surveillance",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Gate & Pathway Floodlights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Security Booth Fan",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "EXT_FOUNTAIN",
+    "displayName": "Campus Central Fountain",
+    "aliases": [
+      "Fountain",
+      "Central Fountain",
+      "Circle"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Corridor",
+    "description": "Circular ornamental water fountain positioned between the main gate and the Academic Block lawn.",
+    "nearbyLocationIds": [
+      "GATE_MAIN",
+      "EXT_GARDEN",
+      "FAC_CANTEEN"
+    ],
+    "connectedLocationIds": [
+      "GATE_MAIN",
+      "BLD_MAIN_ACADEMIC",
+      "EXT_GARDEN"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 48
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "plumbing",
+        "label": "Fountain Submersible Pump & Pipe Valve",
+        "category": "Plumbing & Water",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Fountain Underwater & Perimeter Lights",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "EXT_GARDEN",
+    "displayName": "Front Lawn & Garden",
+    "aliases": [
+      "Garden",
+      "Lawn",
+      "Front Lawn"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Corridor",
+    "description": "Manicured green lawn with shade trees fronting the Academic Block.",
+    "nearbyLocationIds": [
+      "EXT_FOUNTAIN",
+      "PARK_FACULTY",
+      "BLD_MAIN_ACADEMIC"
+    ],
+    "connectedLocationIds": [
+      "EXT_FOUNTAIN",
+      "BLD_MAIN_ACADEMIC"
+    ],
+    "coordinates": {
+      "x": 62,
+      "y": 55
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Garden Bollard & Lawn Floodlights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Lawn Sprinkler Water Valves",
+        "category": "Plumbing & Water",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "PARK_STUDENT",
+    "displayName": "Student Parking Zone",
+    "aliases": [
+      "Student Parking",
+      "Bike Parking",
+      "Two Wheeler Parking"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Parking zone",
+    "description": "Dedicated covered two-wheeler parking lot for undergraduate and postgraduate students.",
+    "nearbyLocationIds": [
+      "GATE_MAIN",
+      "FAC_WATER_GATE"
+    ],
+    "connectedLocationIds": [
+      "GATE_MAIN"
+    ],
+    "coordinates": {
+      "x": 12,
+      "y": 74
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Parking Bay LED Floodlights",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Parking Lot Surveillance CCTV",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "PARK_FACULTY",
+    "displayName": "Faculty Parking Zone",
+    "aliases": [
+      "Faculty Parking",
+      "Staff Parking",
+      "Car Parking"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Parking zone",
+    "description": "Four-wheeler and two-wheeler reserved parking area for faculty and administrative staff.",
+    "nearbyLocationIds": [
+      "EXT_GARDEN",
+      "BLD_ADMIN"
+    ],
+    "connectedLocationIds": [
+      "BLD_ADMIN"
+    ],
+    "coordinates": {
+      "x": 78,
+      "y": 68
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Faculty Parking LED Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Parking CCTV Camera",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_WATER_GATE",
+    "displayName": "Entrance Drinking Water Point",
+    "aliases": [
+      "Water Point Gate",
+      "Entrance Water Cooler",
+      "Gate Water Point"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Water point",
+    "description": "RO purified commercial drinking water dispenser situated right beside the student parking approach.",
+    "nearbyLocationIds": [
+      "GATE_MAIN",
+      "PARK_STUDENT"
+    ],
+    "connectedLocationIds": [
+      "GATE_MAIN"
+    ],
+    "coordinates": {
+      "x": 22,
+      "y": 85
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "water_cooler",
+        "label": "RO Drinking Water Cooler",
+        "category": "Plumbing & Water",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Water Taps & Drain Pipe",
+        "category": "Plumbing & Sanitation",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Canopy LED Light",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_CANARA_BANK",
+    "displayName": "Canara Bank Branch & 24/7 ATM",
+    "aliases": [
+      "Canara Bank",
+      "Bank",
+      "ATM",
+      "Campus Bank"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Bank",
+    "description": "On-campus full-service banking facility and ATM kiosk for fee processing and cash withdrawals.",
+    "nearbyLocationIds": [
+      "GATE_MAIN",
+      "FAC_CAFE"
+    ],
+    "connectedLocationIds": [
+      "GATE_MAIN"
+    ],
+    "coordinates": {
+      "x": 80,
+      "y": 88
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "atm",
+        "label": "Canara Bank 24/7 ATM Machine",
+        "category": "Banking Infrastructure",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Branch Teller & Banking PCs",
+        "category": "IT & Network",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Passbook & Receipt Printer",
+        "category": "Reprographics",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Branch & ATM Split AC",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Bank & ATM Security CCTV",
+        "category": "Security & Surveillance",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Lights",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "UPS Power Switchboards",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_CAFE",
+    "displayName": "Private Café & Juice Counter",
+    "aliases": [
+      "Cafe",
+      "Cafeteria",
+      "Coffee Shop"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Canteen",
+    "description": "Private refreshments café offering hot beverages, fresh fruit juices, and snacks.",
+    "nearbyLocationIds": [
+      "FAC_CANARA_BANK",
+      "FAC_SNACKS"
+    ],
+    "connectedLocationIds": [
+      "FAC_SNACKS",
+      "FAC_CANTEEN"
+    ],
+    "coordinates": {
+      "x": 74,
+      "y": 78
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Café LED Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Café Counter Sink Tap",
+        "category": "Plumbing & Sanitation",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Beverage Machine Power Sockets",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_SNACKS",
+    "displayName": "Snacks Centre",
+    "aliases": [
+      "Snack Centre",
+      "Snack Bar",
+      "Fast Food"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Canteen",
+    "description": "Quick-bite snack stall adjacent to the main dining canteen.",
+    "nearbyLocationIds": [
+      "FAC_CAFE",
+      "FAC_CANTEEN"
+    ],
+    "connectedLocationIds": [
+      "FAC_CANTEEN"
+    ],
+    "coordinates": {
+      "x": 70,
+      "y": 72
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Lights",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fan",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Counter Power Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_CANTEEN",
+    "displayName": "College Canteen",
+    "aliases": [
+      "Canteen",
+      "Central Canteen",
+      "Mess Canteen",
+      "Food Court"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Canteen",
+    "description": "Main college food court serving South and North Indian meals, dosas, tea, and packaged snacks.",
+    "nearbyLocationIds": [
+      "FAC_SNACKS",
+      "FAC_STORE",
+      "FAC_XEROX"
+    ],
+    "connectedLocationIds": [
+      "FAC_SNACKS",
+      "EXT_FOUNTAIN"
+    ],
+    "coordinates": {
+      "x": 65,
+      "y": 65
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "water_cooler",
+        "label": "Industrial Water Cooler & RO Purifier",
+        "category": "Plumbing & Water",
+        "quantity": 1,
+        "assetId": "ASSET_COOLER_CANTEEN",
+        "model": "BlueStar RO+UV 150L",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Canteen Handwash Basin Taps & Drainage",
+        "category": "Plumbing & Sanitation",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Dining Hall LED Lights",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Dining Hall Ceiling & Exhaust Fans",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Canteen Wi-Fi Hotspot AP",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Kitchen & Counter Switchboards",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_STORE",
+    "displayName": "College Cooperative Store",
+    "aliases": [
+      "Cooperative Store",
+      "Stationery Store",
+      "Campus Store"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Store",
+    "description": "Subsidized student cooperative store for notebooks, lab manuals, stationery, and drawing kits.",
+    "nearbyLocationIds": [
+      "FAC_CANTEEN",
+      "FAC_XEROX"
+    ],
+    "connectedLocationIds": [
+      "FAC_CANTEEN",
+      "FAC_XEROX"
+    ],
+    "coordinates": {
+      "x": 62,
+      "y": 68
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Counter Switchboard",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_XEROX",
+    "displayName": "Xerox Centre & Reprographics",
+    "aliases": [
+      "Xerox Centre",
+      "Xerox Center",
+      "Photocopy Shop",
+      "Printing Shop",
+      "Reprographic Centre"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Store",
+    "description": "On-campus high-volume xerox, color printing, document scanning, and project spiral binding center.",
+    "nearbyLocationIds": [
+      "FAC_STORE",
+      "FAC_CANTEEN"
+    ],
+    "connectedLocationIds": [
+      "FAC_STORE"
+    ],
+    "coordinates": {
+      "x": 58,
+      "y": 70
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "xerox",
+        "label": "Canon Heavy-Duty Photocopiers",
+        "category": "Reprographics",
+        "quantity": 2,
+        "assetId": "ASSET_XEROX_01",
+        "model": "Canon imageRUNNER ADV 4545i",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Color Laser Printers & Document Scanners",
+        "category": "Reprographics",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Print Desk PCs",
+        "category": "IT & Network",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Heavy-Load Copier Power Sockets",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "HOSTEL_SENIOR_BOYS",
+    "displayName": "Senior Boys Hostel",
+    "aliases": [
+      "Senior Hostel",
+      "Boys Hostel Senior",
+      "Senior Block"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "HOSTEL_BLOCK",
+    "floorId": "MULTI_FLOOR",
+    "locationType": "Hostel",
+    "description": "Residential quarters for 2nd, 3rd, and final year male engineering students.",
+    "nearbyLocationIds": [
+      "HOSTEL_MESS",
+      "HOSTEL_JUNIOR_BOYS"
+    ],
+    "connectedLocationIds": [
+      "HOSTEL_MESS"
+    ],
+    "coordinates": {
+      "x": 15,
+      "y": 20
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Hostel Corridor Wi-Fi APs",
+        "category": "IT & Network",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "water_cooler",
+        "label": "Hostel Floor RO Water Coolers",
+        "category": "Plumbing & Water",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "geyser",
+        "label": "Solar Water Heaters / Hot Water Geysers",
+        "category": "Plumbing & Water",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Hostel Washroom Taps & Flush Systems",
+        "category": "Plumbing & Sanitation",
+        "quantity": 20,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Room & Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 40,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Hostel Room Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 40,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Room Power Switchboards",
+        "category": "Electrical",
+        "quantity": 40,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "HOSTEL_JUNIOR_BOYS",
+    "displayName": "Junior Boys Hostel",
+    "aliases": [
+      "Junior Hostel",
+      "First Year Hostel",
+      "Junior Boys Block"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "HOSTEL_BLOCK",
+    "floorId": "MULTI_FLOOR",
+    "locationType": "Hostel",
+    "description": "Dedicated residential facility for 1st-year undergraduate students with 24x7 proctor surveillance.",
+    "nearbyLocationIds": [
+      "HOSTEL_SENIOR_BOYS",
+      "HOSTEL_MESS"
+    ],
+    "connectedLocationIds": [
+      "HOSTEL_MESS"
+    ],
+    "coordinates": {
+      "x": 22,
+      "y": 18
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Hostel Corridor Wi-Fi APs",
+        "category": "IT & Network",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "water_cooler",
+        "label": "Hostel Floor RO Water Coolers",
+        "category": "Plumbing & Water",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "geyser",
+        "label": "Solar Water Heaters / Hot Water Geysers",
+        "category": "Plumbing & Water",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Hostel Washroom Taps & Flush Systems",
+        "category": "Plumbing & Sanitation",
+        "quantity": 20,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Room & Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 40,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Hostel Room Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 40,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Room Power Switchboards",
+        "category": "Electrical",
+        "quantity": 40,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "HOSTEL_MESS",
+    "displayName": "Hostel Dining Mess",
+    "aliases": [
+      "Hostel Mess",
+      "Dining Hall",
+      "Student Mess"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "HOSTEL_BLOCK",
+    "floorId": "GROUND_FLOOR",
+    "locationType": "Mess",
+    "description": "Central cooperative student mess providing breakfast, lunch, and dinner with strict hygiene standards.",
+    "nearbyLocationIds": [
+      "HOSTEL_SENIOR_BOYS",
+      "HOSTEL_JUNIOR_BOYS"
+    ],
+    "connectedLocationIds": [
+      "HOSTEL_SENIOR_BOYS",
+      "HOSTEL_JUNIOR_BOYS"
+    ],
+    "coordinates": {
+      "x": 18,
+      "y": 25
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "water_cooler",
+        "label": "Mess Dining Water Cooler",
+        "category": "Plumbing & Water",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "plumbing",
+        "label": "Handwash Sinks & Kitchen Drains",
+        "category": "Plumbing & Sanitation",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Dining Hall LED Lights",
+        "category": "Electrical",
+        "quantity": 14,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Dining Ceiling & Kitchen Exhaust Fans",
+        "category": "Electrical",
+        "quantity": 12,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Mess Electrical Switchboards",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_HOSPITAL_ROUTE",
+    "displayName": "KLE Hospital & Medical Facilities Route",
+    "aliases": [
+      "KLE Hospital Route",
+      "Medical Route",
+      "Hospital Access",
+      "Health Centre Route"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "EXTERIOR",
+    "floorId": "OUTDOOR",
+    "locationType": "Medical facility",
+    "description": "Dedicated ambulance access lane and transit corridor heading towards KLE Hospital and Health Centre.",
+    "nearbyLocationIds": [
+      "GATE_MAIN"
+    ],
+    "connectedLocationIds": [
+      "GATE_MAIN"
+    ],
+    "coordinates": {
+      "x": 88,
+      "y": 92
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Access Lane Street Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Route CCTV Camera",
+        "category": "Security & Surveillance",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "BLD_MAIN_ACADEMIC",
+    "displayName": "Main Academic Building",
+    "officialName": "Academic Block Quadrangle",
+    "aliases": [
+      "Academic Block",
+      "Main Building",
+      "MB Building"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "ALL",
+    "locationType": "Building",
+    "description": "Main 3-storey quadrangle building housing Computer Science, ECE, Civil, lecture halls, and main computing labs.",
+    "nearbyLocationIds": [
+      "EXT_FOUNTAIN",
+      "BLD_ADMIN"
+    ],
+    "connectedLocationIds": [
+      "EXT_FOUNTAIN",
+      "BLD_ADMIN"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 26
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Main Quadrangle & Facade Lights",
+        "category": "Electrical",
+        "quantity": 24,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Academic Block Mesh Wi-Fi APs",
+        "category": "IT & Network",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Main Building Feeder Switchboard",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Quadrangle CCTV Cameras",
+        "category": "Security & Surveillance",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_SAPTARSHI_HALL",
+    "displayName": "Saptarshi Function Hall",
+    "aliases": [
+      "Saptarshi Hall",
+      "Auditorium GF",
+      "Function Hall",
+      "500-seat Hall"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Hall",
+    "description": "Grand 500-seat multi-purpose auditorium for academic conferences, guest lectures, and cultural events.",
+    "nearbyLocationIds": [
+      "GF_CENTRAL_PASSAGE",
+      "GF_EXPLORATION_LAB"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "navigationInstructions": "Ground floor west corridor, near the main staircase.",
+    "coordinates": {
+      "x": 30,
+      "y": 30
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "projector",
+        "label": "Dual High-Lumen Auditorium Projectors & Motorized Screen",
+        "category": "Classroom Equipment",
+        "quantity": 2,
+        "assetId": "ASSET_PROJ_SAPTARSHI",
+        "model": "Epson EB-L630U Laser",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Wireless Microphones, PA Mixer & Stage Speakers",
+        "category": "Classroom Equipment",
+        "quantity": 6,
+        "assetId": "ASSET_AUDIO_SAPTARSHI",
+        "model": "Bose / Ahuja PA Array",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Auditorium Cassette Air Conditioners",
+        "category": "HVAC & Cooling",
+        "quantity": 6,
+        "model": "BlueStar Ductable AC",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Stage Spotlights & Auditorium LED Lighting",
+        "category": "Electrical",
+        "quantity": 18,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Auxiliary Wall-Mounted Air Circulators",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "High-Density Auditorium Wi-Fi AP",
+        "category": "IT & Network",
+        "quantity": 2,
+        "model": "Cisco Catalyst 9120AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Stage AV Power Distribution & Switchboard",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_EXPLORATION_LAB",
+    "displayName": "Exploration Lab",
+    "aliases": [
+      "Exploration Lab",
+      "Design Thinking Lab",
+      "Maker Space GF"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Laboratory",
+    "department": "Interdisciplinary Engineering",
+    "description": "Experiential design and project prototyping lab for first-year engineering students and makers.",
+    "nearbyLocationIds": [
+      "GF_SAPTARSHI_HALL",
+      "GF_ESIOT_LAB"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 25,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "3d_printer",
+        "label": "Industrial 3D Printers, CO2 Laser Cutter & CNC Station",
+        "category": "Maker & Lab Equipment",
+        "quantity": 4,
+        "assetId": "ASSET_3D_EXPLORATION",
+        "model": "Ultimaker S5 / Epilog Laser",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "iot_kit",
+        "label": "Soldering Workbenches & Electronic Prototyping Kits",
+        "category": "Electronics & IoT Equipment",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "desktop_pc",
+        "label": "CAD & Design Thinking Workstations",
+        "category": "IT & Network",
+        "quantity": 8,
+        "model": "Dell Precision CAD",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Maker Space Presentation Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Exploration Lab Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "High-Bay Lab LED Lights",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Heavy-Duty Ceiling & Exhaust Fans",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workbench Power Strips & Breaker Switchboard",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_ESIOT_LAB",
+    "displayName": "ESIOT Lab (Embedded Systems & IoT)",
+    "aliases": [
+      "ESIOT Lab",
+      "IoT Lab",
+      "Embedded Systems Lab"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Laboratory",
+    "department": "Electronics & Communication",
+    "description": "Specialized laboratory for Embedded Systems and Internet of Things prototyping.",
+    "nearbyLocationIds": [
+      "GF_EXPLORATION_LAB",
+      "GF_CORP_STORE"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 38,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Embedded Systems Lab Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 30,
+        "assetId": "ASSET_PC_ESIOT",
+        "model": "HP ProDesk 600",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "iot_kit",
+        "label": "ARM / Arduino / Raspberry Pi IoT Kits & Oscilloscopes",
+        "category": "Electronics & IoT Equipment",
+        "quantity": 25,
+        "assetId": "ASSET_IOT_ESIOT",
+        "model": "Tektronix DSO / ESP32 Kits",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Lab Managed Ethernet Switch & LAN Ports",
+        "category": "IT & Network",
+        "quantity": 30,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "ESIOT Lab Wi-Fi Access Point (2.4/5GHz IoT)",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Lab Split Air Conditioners",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "ESD Bench Power Sockets & Switchboards",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_CORP_STORE",
+    "displayName": "Corporate Store",
+    "aliases": [
+      "Corporate Store",
+      "Central Equipment Store"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Store",
+    "description": "University central inventory store for institutional consumables, project hardware, and supplies.",
+    "nearbyLocationIds": [
+      "GF_ESIOT_LAB",
+      "GF_BOYS_TOILET"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 44,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Inventory Billing Terminal PC",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Barcode & Receipt Printer",
+        "category": "Reprographics",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Store Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Store Counter Power Switchboard",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Inventory Store CCTV Camera",
+        "category": "Security & Surveillance",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_BOYS_TOILET",
+    "displayName": "Boys' Toilet (Ground Floor)",
+    "aliases": [
+      "Ground Floor Washroom",
+      "GF Toilet",
+      "Washroom GF"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Toilet",
+    "description": "Sanitary facilities and washroom on the Ground Floor rear corridor.",
+    "nearbyLocationIds": [
+      "GF_CORP_STORE",
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 48,
+      "y": 40
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "plumbing",
+        "label": "Ground Floor Washbasin Taps, Flush Valves & Drains",
+        "category": "Plumbing & Sanitation",
+        "quantity": 8,
+        "assetId": "ASSET_FLUSH_GF_TOILET",
+        "model": "Jaquar Commercial",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Waterproof LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ventilation Exhaust Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_PROCOMM_LAB_1",
+    "displayName": "Professional Communication Lab 1",
+    "aliases": [
+      "ProComm Lab 1",
+      "Communication Lab 1",
+      "Language Lab 1"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Laboratory",
+    "department": "Humanities & Management",
+    "description": "Computer-aided interactive digital language lab for corporate communication and soft skills.",
+    "nearbyLocationIds": [
+      "GF_PROCOMM_LAB_2",
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 55,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "ProComm Lab 1 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 35,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 35,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Language Lab Audio Headsets & Booth Mic",
+        "category": "Classroom Equipment",
+        "quantity": 35,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_PROCOMM_LAB_2",
+    "displayName": "Professional Communication Lab 2",
+    "aliases": [
+      "ProComm Lab 2",
+      "Communication Lab 2",
+      "Language Lab 2"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Laboratory",
+    "department": "Humanities & Management",
+    "description": "Digital audio-visual linguistic recording room for interview training and group discussions.",
+    "nearbyLocationIds": [
+      "GF_PROCOMM_LAB_1",
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 60,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "ProComm Lab 2 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 35,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 35,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Language Lab Audio Headsets & Booth Mic",
+        "category": "Classroom Equipment",
+        "quantity": 35,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_CENTRAL_PASSAGE",
+    "displayName": "Ground-Floor Central Passage & Stairways",
+    "aliases": [
+      "Central Passage",
+      "Ground Floor Corridor",
+      "Main Stairway GF",
+      "GF Foyer"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Corridor",
+    "description": "Main central transit foyer and grand flight of stairs linking ground floor to first and second floors.",
+    "nearbyLocationIds": [
+      "GF_SAPTARSHI_HALL",
+      "GF_MBA_ROUTE",
+      "GF_EC_PASSAGE"
+    ],
+    "connectedLocationIds": [
+      "GF_SAPTARSHI_HALL",
+      "GF_EXPLORATION_LAB",
+      "GF_EC_PASSAGE",
+      "FF_STAIRWAY_TO_SF"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 32
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Corridor CCTV Surveillance Camera",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Corridor Lighting MCB Panel",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Corridor Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_MBA_ROUTE",
+    "displayName": "Route towards MBA Department",
+    "aliases": [
+      "MBA Route",
+      "Passage to MBA",
+      "MBA Wing Pathway"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Corridor",
+    "description": "Connecting covered pathway leading towards the Department of Management Studies (MBA block).",
+    "nearbyLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 20,
+      "y": 40
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Corridor CCTV Surveillance Camera",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Corridor Lighting MCB Panel",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_EC_PASSAGE",
+    "displayName": "Connecting Passage towards EC Department",
+    "aliases": [
+      "EC Passage",
+      "ECE Corridor",
+      "Passage to Electronics"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Corridor",
+    "description": "Arched hallway connecting the main lobby to Electronics & Communication staff rooms and labs.",
+    "nearbyLocationIds": [
+      "GF_CENTRAL_PASSAGE",
+      "GF_EC_STAFF"
+    ],
+    "connectedLocationIds": [
+      "GF_CENTRAL_PASSAGE",
+      "GF_EC_STAFF"
+    ],
+    "coordinates": {
+      "x": 72,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Corridor CCTV Surveillance Camera",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Corridor Lighting MCB Panel",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "GF_EC_STAFF",
+    "displayName": "EC Department Staff Room / Faculty Area",
+    "aliases": [
+      "EC Staff Room",
+      "ECE Faculty Room",
+      "EC Department Office"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_GROUND",
+    "locationType": "Staff room",
+    "department": "Electronics & Communication",
+    "description": "Faculty workstations and office space for Electronics and Communication Engineering professors.",
+    "nearbyLocationIds": [
+      "GF_EC_PASSAGE"
+    ],
+    "connectedLocationIds": [
+      "GF_EC_PASSAGE"
+    ],
+    "coordinates": {
+      "x": 82,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Faculty Workstation PCs",
+        "category": "IT & Network",
+        "quantity": 12,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Departmental Laser Printer & Scanner",
+        "category": "Reprographics",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "EC Staff Room Wi-Fi AP",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Desk Power Switchboards",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_MB104",
+    "displayName": "MB104 (Lecture Hall)",
+    "aliases": [
+      "MB104",
+      "MB 104",
+      "Room MB104",
+      "Classroom 104"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Classroom",
+    "department": "Computer Science & Engineering",
+    "description": "Tiered 70-seat smart lecture room equipped with ceiling projector, audio amplifier, and whiteboard.",
+    "nearbyLocationIds": [
+      "FF_MB105",
+      "FF_LAB_1"
+    ],
+    "connectedLocationIds": [
+      "FF_MB105"
+    ],
+    "navigationInstructions": "First floor north gallery, first door on the left from main stairs.",
+    "coordinates": {
+      "x": 18,
+      "y": 22
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_MB105",
+    "displayName": "MB105 (Lecture Hall)",
+    "aliases": [
+      "MB105",
+      "MB 105",
+      "Room MB105",
+      "Classroom 105"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Classroom",
+    "department": "Computer Science & Engineering",
+    "description": "Smart lecture hall with 70 student capacity, projector display, and acoustic treatment.",
+    "nearbyLocationIds": [
+      "FF_MB104",
+      "FF_MB106"
+    ],
+    "connectedLocationIds": [
+      "FF_MB104",
+      "FF_MB106"
+    ],
+    "navigationInstructions": "First floor gallery between MB104 and MB106.",
+    "coordinates": {
+      "x": 26,
+      "y": 22
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "assetId": "ASSET_PROJ_MB105",
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_MB106",
+    "displayName": "MB106 (Classroom)",
+    "officialName": "Main Academic Building Room MB106",
+    "aliases": [
+      "MB106",
+      "MB 106",
+      "Room MB106",
+      "Room 106",
+      "Classroom MB106",
+      "CS Classroom MB106"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Classroom",
+    "department": "Computer Science & Engineering",
+    "description": "Smart classroom on the first floor equipped with an Epson EB-982W ceiling projector, Ahuja audio amplifier, and motorized screen.",
+    "nearbyLocationIds": [
+      "FF_MB105",
+      "FF_MB107",
+      "FF_CS_HOD"
+    ],
+    "connectedLocationIds": [
+      "FF_MB105",
+      "FF_MB107"
+    ],
+    "navigationInstructions": "First floor corridor. Turn left at the top of the main central stairway. MB106 is situated between MB105 and MB107.",
+    "coordinates": {
+      "x": 34,
+      "y": 22
+    },
+    "mapImageId": "IMG_ACADEMIC_BLOCK",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "notes": "Frequently used for 3rd year CSE lecture series. Contains projector asset ASSET_PROJ_MB106.",
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "assetId": "ASSET_PROJ_MB106",
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_MB107",
+    "displayName": "MB107 (Lecture Hall)",
+    "aliases": [
+      "MB107",
+      "MB 107",
+      "Room MB107",
+      "Classroom 107"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Classroom",
+    "department": "Computer Science & Engineering",
+    "description": "Lecture classroom with 75 capacity, multimedia projection system, and dual greenboards.",
+    "nearbyLocationIds": [
+      "FF_MB106",
+      "FF_CCP_LAB"
+    ],
+    "connectedLocationIds": [
+      "FF_MB106"
+    ],
+    "coordinates": {
+      "x": 42,
+      "y": 22
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_LAB_1",
+    "displayName": "Lab 1 (First Floor Computing Lab)",
+    "officialName": "Computer Science Lab 1 - Systems & Programming",
+    "aliases": [
+      "Lab 1",
+      "CS Lab 1",
+      "First Floor Lab 1",
+      "Programming Lab 1"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Laboratory",
+    "department": "Computer Science & Engineering",
+    "description": "First floor software engineering and algorithms laboratory with 40 Dell OptiPlex workstations.",
+    "nearbyLocationIds": [
+      "FF_LAB_2",
+      "FF_MB104"
+    ],
+    "connectedLocationIds": [
+      "FF_LAB_2"
+    ],
+    "coordinates": {
+      "x": 18,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "CS Lab 1 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_LAB_2",
+    "displayName": "Lab 2 (First Floor Systems Lab)",
+    "officialName": "Computer Science Lab 2 - Network & OS Lab",
+    "aliases": [
+      "Lab 2",
+      "CS Lab 2",
+      "First Floor Lab 2",
+      "Systems Lab 2"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Laboratory",
+    "department": "Computer Science & Engineering",
+    "description": "First floor high-performance systems and networking laboratory equipped with Cisco Catalyst Wi-Fi AP.",
+    "nearbyLocationIds": [
+      "FF_LAB_1",
+      "FF_LAB_3"
+    ],
+    "connectedLocationIds": [
+      "FF_LAB_1",
+      "FF_LAB_3"
+    ],
+    "navigationInstructions": "First floor west lab corridor, adjacent to Lab 1.",
+    "coordinates": {
+      "x": 26,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "notes": "Contains Cisco Access Point ASSET_AP_LAB2. Disambiguation required against provisional entrance lab 2 if context is unclear.",
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "CS Lab 2 (Systems Lab) Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "assetId": "ASSET_AP_LAB2",
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_LAB_3",
+    "displayName": "Lab 3 (First Floor Database Lab)",
+    "officialName": "Computer Science Lab 3 - Database & Web Technologies",
+    "aliases": [
+      "Lab 3",
+      "CS Lab 3",
+      "First Floor Lab 3",
+      "Database Lab"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Laboratory",
+    "department": "Computer Science & Engineering",
+    "description": "First floor database and web technologies lab with dedicated dual-monitor workstations.",
+    "nearbyLocationIds": [
+      "FF_LAB_2",
+      "FF_CCP_LAB"
+    ],
+    "connectedLocationIds": [
+      "FF_LAB_2"
+    ],
+    "coordinates": {
+      "x": 34,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "CS Lab 3 (Database Lab) Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_CCP_LAB",
+    "displayName": "CCP Lab (C Programming Lab)",
+    "aliases": [
+      "CCP Lab",
+      "C Programming Lab",
+      "Computer Concepts & Programming Lab"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Laboratory",
+    "department": "Computer Science & Engineering",
+    "description": "First-floor dedicated lab for Computer Concepts and C Programming for undergraduate engineers.",
+    "nearbyLocationIds": [
+      "FF_LAB_3",
+      "FF_CS_HOD"
+    ],
+    "connectedLocationIds": [
+      "FF_LAB_3",
+      "FF_CS_HOD"
+    ],
+    "navigationInstructions": "First floor east corridor, opposite to CS HOD Cabin.",
+    "coordinates": {
+      "x": 45,
+      "y": 35
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "CCP C-Programming Lab Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 45,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 45,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_CS_HOD",
+    "displayName": "CS HOD Cabin",
+    "aliases": [
+      "CS HOD",
+      "CSE HOD Cabin",
+      "Head of Department CS",
+      "HOD Office CS"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Office",
+    "department": "Computer Science & Engineering",
+    "description": "Office chamber of the Head of the Department of Computer Science & Engineering.",
+    "nearbyLocationIds": [
+      "FF_CCP_LAB",
+      "FF_CS_STAFF"
+    ],
+    "connectedLocationIds": [
+      "FF_CS_STAFF"
+    ],
+    "coordinates": {
+      "x": 55,
+      "y": 22
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "HOD Office Desktop PC",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "HOD Office Laser Printer",
+        "category": "Reprographics",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioner",
+        "category": "HVAC & Cooling",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Office Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Panel Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fan",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Office Switchboard",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_CS_STAFF",
+    "displayName": "CS Staff Room / Department Staff Area",
+    "aliases": [
+      "CS Staff Room",
+      "CSE Faculty Room",
+      "CS Department Staff Area",
+      "CS Faculty Cabins"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Staff room",
+    "department": "Computer Science & Engineering",
+    "description": "Faculty cubicles, student counseling bays, and department administrative desk for CSE.",
+    "nearbyLocationIds": [
+      "FF_CS_HOD",
+      "FF_BOYS_TOILET"
+    ],
+    "connectedLocationIds": [
+      "FF_CS_HOD"
+    ],
+    "coordinates": {
+      "x": 65,
+      "y": 22
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "CSE Faculty Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 16,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "CSE Department Printer",
+        "category": "Reprographics",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Staff Room Wi-Fi AP",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Cubicle Power Switchboards",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_BOYS_TOILET",
+    "displayName": "Boys' Toilet (First Floor)",
+    "aliases": [
+      "First Floor Washroom",
+      "FF Toilet",
+      "Washroom FF"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Toilet",
+    "description": "Restroom facility situated near the eastern stairway on the first floor.",
+    "nearbyLocationIds": [
+      "FF_CS_STAFF"
+    ],
+    "connectedLocationIds": [
+      "FF_CS_STAFF"
+    ],
+    "coordinates": {
+      "x": 75,
+      "y": 22
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "plumbing",
+        "label": "First Floor Washbasin Taps, Flush Valves & Drains",
+        "category": "Plumbing & Sanitation",
+        "quantity": 8,
+        "model": "Jaquar Commercial",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Waterproof LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ventilation Exhaust Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FF_STAIRWAY_TO_SF",
+    "displayName": "Stairway connecting First & Second Floor",
+    "aliases": [
+      "First Floor Stairs",
+      "Staircase to 2nd Floor"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_FIRST",
+    "locationType": "Stairway",
+    "description": "Wide concrete staircase providing direct pedestrian access between the 1st and 2nd floors.",
+    "nearbyLocationIds": [
+      "FF_CS_HOD",
+      "FF_CCP_LAB"
+    ],
+    "connectedLocationIds": [
+      "FF_CCP_LAB",
+      "SF_STAIRWAYS"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 28
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Corridor CCTV Surveillance Camera",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Corridor Lighting MCB Panel",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_STEP_HALL",
+    "displayName": "STEP Hall (Seminar & Event Hall)",
+    "aliases": [
+      "STEP Hall",
+      "STEP Seminar Hall",
+      "Second Floor Hall"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Hall",
+    "description": "Second-floor air-conditioned seminar and presentation auditorium with 200 seating capacity.",
+    "nearbyLocationIds": [
+      "SF_CISHA_LAB",
+      "SF_STAFF_ROOM"
+    ],
+    "connectedLocationIds": [
+      "SF_CISHA_LAB"
+    ],
+    "coordinates": {
+      "x": 20,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "projector",
+        "label": "Seminar Hall Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Seminar Audio System, Mic & Speakers",
+        "category": "Classroom Equipment",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Air Conditioners (Split/Cassette)",
+        "category": "HVAC & Cooling",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "STEP Hall Wi-Fi AP",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Downlights",
+        "category": "Electrical",
+        "quantity": 12,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Podium & AV Switchboards",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_CISHA_LAB",
+    "displayName": "C-ISHA Lab",
+    "aliases": [
+      "C-ISHA Lab",
+      "CISHA Lab",
+      "Intelligence & Systems Hardware Lab"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Laboratory",
+    "department": "Computer Science & Engineering",
+    "description": "Advanced Centre for Intelligent Systems and Hardware Architecture laboratory.",
+    "nearbyLocationIds": [
+      "SF_STEP_HALL",
+      "SF_NETWORK_MGMT"
+    ],
+    "connectedLocationIds": [
+      "SF_STEP_HALL"
+    ],
+    "coordinates": {
+      "x": 30,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "C-ISHA Research Lab Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 30,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 30,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_NETWORK_MGMT",
+    "displayName": "College Network Management Room",
+    "aliases": [
+      "Network Room",
+      "Server Room",
+      "NMC Room",
+      "College Network Management"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Equipment",
+    "department": "IT & Infrastructure",
+    "description": "Central server rack room, core fiber optic switches, firewall appliance, and campus ISP termination point.",
+    "nearbyLocationIds": [
+      "SF_CISHA_LAB",
+      "SF_BCA_LAB"
+    ],
+    "connectedLocationIds": [
+      "SF_CISHA_LAB"
+    ],
+    "coordinates": {
+      "x": 40,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "server",
+        "label": "Core Fiber Server Racks, Firewall & UPS Bank",
+        "category": "IT & Network",
+        "quantity": 4,
+        "assetId": "ASSET_SERVER_NMC",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Campus Core Fiber Distribution Switches",
+        "category": "IT & Network",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Network Management Controller AP",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "24x7 Server Room Precision AC Units",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Dedicated UPS Electrical Distribution Panel",
+        "category": "Electrical",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Server Room Access CCTV",
+        "category": "Security & Surveillance",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_BCA_LAB",
+    "displayName": "BCA Lab",
+    "aliases": [
+      "BCA Lab",
+      "Bachelor of Computer Applications Lab"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Laboratory",
+    "department": "Computer Applications",
+    "description": "Computing laboratory specifically configured for BCA students and database development.",
+    "nearbyLocationIds": [
+      "SF_NETWORK_MGMT",
+      "SF_MCS_LAB_1"
+    ],
+    "connectedLocationIds": [
+      "SF_MCS_LAB_1"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "BCA Computing Lab Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 40,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_MCS_LAB_1",
+    "displayName": "MCS Lab 1",
+    "aliases": [
+      "MCS Lab 1",
+      "Master of Computer Science Lab 1",
+      "PG Lab 1"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Laboratory",
+    "department": "Computer Applications",
+    "description": "Postgraduate research and project lab for cloud computing and data analytics.",
+    "nearbyLocationIds": [
+      "SF_BCA_LAB",
+      "SF_MCS_LAB_2"
+    ],
+    "connectedLocationIds": [
+      "SF_MCS_LAB_2"
+    ],
+    "coordinates": {
+      "x": 60,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "MCS PG Lab 1 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 30,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 30,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_MCS_LAB_2",
+    "displayName": "MCS Lab 2",
+    "aliases": [
+      "MCS Lab 2",
+      "Master of Computer Science Lab 2",
+      "PG Lab 2"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Laboratory",
+    "department": "Computer Applications",
+    "description": "High-speed GPU workstation lab for deep learning models and PG projects.",
+    "nearbyLocationIds": [
+      "SF_MCS_LAB_1",
+      "SF_BCS_HOD"
+    ],
+    "connectedLocationIds": [
+      "SF_BCS_HOD"
+    ],
+    "coordinates": {
+      "x": 70,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "MCS GPU Deep Learning Lab 2 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 25,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 25,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioners (2 Ton)",
+        "category": "HVAC & Cooling",
+        "quantity": 2,
+        "model": "Daikin Inverter Split",
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_BCS_HOD",
+    "displayName": "BCS HOD Cabin",
+    "aliases": [
+      "BCS HOD",
+      "BCA HOD Cabin",
+      "HOD Computer Applications"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Office",
+    "department": "Computer Applications",
+    "description": "Office cabin of the Head of the Department of Computer Applications (BCA/MCA).",
+    "nearbyLocationIds": [
+      "SF_MCS_LAB_2",
+      "SF_MB205"
+    ],
+    "connectedLocationIds": [
+      "SF_MB205"
+    ],
+    "coordinates": {
+      "x": 78,
+      "y": 15
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "BCS HOD Office Desktop PC",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Office Laser Printer",
+        "category": "Reprographics",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Split Air Conditioner",
+        "category": "HVAC & Cooling",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fan",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Office Switchboard",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_MB205",
+    "displayName": "MB205 (Lecture Hall)",
+    "aliases": [
+      "MB205",
+      "MB 205",
+      "Room MB205",
+      "Classroom 205"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Classroom",
+    "department": "Computer Applications",
+    "description": "Second-floor lecture classroom with 65 capacity and overhead projector.",
+    "nearbyLocationIds": [
+      "SF_MB206",
+      "SF_BCS_HOD"
+    ],
+    "connectedLocationIds": [
+      "SF_MB206"
+    ],
+    "coordinates": {
+      "x": 20,
+      "y": 26
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_MB206",
+    "displayName": "MB206 (Lecture Hall)",
+    "aliases": [
+      "MB206",
+      "MB 206",
+      "Room MB206",
+      "Classroom 206"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Classroom",
+    "department": "Computer Applications",
+    "description": "Second-floor lecture classroom with modern AV system.",
+    "nearbyLocationIds": [
+      "SF_MB205",
+      "SF_MB207"
+    ],
+    "connectedLocationIds": [
+      "SF_MB205",
+      "SF_MB207"
+    ],
+    "coordinates": {
+      "x": 30,
+      "y": 26
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_MB207",
+    "displayName": "MB207 (Lecture Hall)",
+    "aliases": [
+      "MB207",
+      "MB 207",
+      "Room MB207",
+      "Classroom 207"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Classroom",
+    "department": "Computer Applications",
+    "description": "Smart classroom equipped with audio and dual projection.",
+    "nearbyLocationIds": [
+      "SF_MB206",
+      "SF_MB208"
+    ],
+    "connectedLocationIds": [
+      "SF_MB206",
+      "SF_MB208"
+    ],
+    "coordinates": {
+      "x": 40,
+      "y": 26
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_MB208",
+    "displayName": "MB208 (Lecture Hall)",
+    "aliases": [
+      "MB208",
+      "MB 208",
+      "Room MB208",
+      "Classroom 208"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Classroom",
+    "department": "Computer Applications",
+    "description": "Second-floor lecture hall with 70 seats.",
+    "nearbyLocationIds": [
+      "SF_MB207",
+      "SF_BOYS_TOILET"
+    ],
+    "connectedLocationIds": [
+      "SF_MB207"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 26
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "LED Tube Lights (40W)",
+        "category": "Electrical",
+        "quantity": 6,
+        "model": "Philips LED Batten",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "model": "Crompton High-Speed 1200mm",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Campus Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Ceiling Projector & Screen",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "mic_audio",
+        "label": "Classroom PA Speaker & Mic",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Ahuja PA System",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "smartboard",
+        "label": "Greenboard / Presentation Board",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Power Switchboards & Podium Socket",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_BOYS_TOILET",
+    "displayName": "Boys' Toilet (Second Floor)",
+    "aliases": [
+      "Second Floor Washroom",
+      "SF Toilet",
+      "Washroom SF",
+      "Toilet Second Floor",
+      "Toilet 2nd Floor"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Toilet",
+    "description": "Sanitary facilities on the second floor rear corridor.",
+    "nearbyLocationIds": [
+      "SF_MB208"
+    ],
+    "connectedLocationIds": [
+      "SF_MB208"
+    ],
+    "coordinates": {
+      "x": 60,
+      "y": 26
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "plumbing",
+        "label": "Second Floor Washbasin Taps, Flush Valves & Drains",
+        "category": "Plumbing & Sanitation",
+        "quantity": 8,
+        "assetId": "ASSET_FLUSH_SF_TOILET",
+        "model": "Jaquar Commercial",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Waterproof LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ventilation Exhaust Fans",
+        "category": "Electrical",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "SF_STAIRWAYS",
+    "displayName": "Second Floor Stairway & Connecting Passages",
+    "aliases": [
+      "Second Floor Landing",
+      "SF Passage"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorId": "FLR_SECOND",
+    "locationType": "Stairway",
+    "description": "Second floor central landing corridor joining seminar halls, labs, and classrooms.",
+    "nearbyLocationIds": [
+      "SF_STEP_HALL",
+      "SF_MB205"
+    ],
+    "connectedLocationIds": [
+      "FF_STAIRWAY_TO_SF",
+      "SF_STEP_HALL"
+    ],
+    "coordinates": {
+      "x": 50,
+      "y": 20
+    },
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "light",
+        "label": "Corridor LED Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Corridor CCTV Surveillance Camera",
+        "category": "Security & Surveillance",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Corridor Lighting MCB Panel",
+        "category": "Electrical",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "ENT_LAB_1",
+    "displayName": "Lab 1 (Entrance Area - Provisional)",
+    "aliases": [
+      "Entrance Lab 1",
+      "Gate Lab 1"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "PROVISIONAL_ENTRANCE",
+    "floorId": "PROVISIONAL_GROUND",
+    "locationType": "Laboratory",
+    "description": "Provisional record mentioned in campus notes near entrance context. Requires admin confirmation before merging.",
+    "nearbyLocationIds": [
+      "GATE_MAIN"
+    ],
+    "connectedLocationIds": [],
+    "status": "provisional",
+    "source": "UNVERIFIED",
+    "isVerified": false,
+    "notes": "Needs administrative floor verification. Keep separate from FF_LAB_1.",
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Entrance Area Lab 1 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 25,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 25,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "ENT_LAB_2",
+    "displayName": "Lab 2 (Entrance Area - Provisional)",
+    "aliases": [
+      "Entrance Lab 2",
+      "Gate Lab 2"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "PROVISIONAL_ENTRANCE",
+    "floorId": "PROVISIONAL_GROUND",
+    "locationType": "Laboratory",
+    "description": "Provisional record mentioned near entrance area. Admin verification needed.",
+    "nearbyLocationIds": [
+      "GATE_MAIN"
+    ],
+    "connectedLocationIds": [],
+    "status": "provisional",
+    "source": "UNVERIFIED",
+    "isVerified": false,
+    "notes": "Needs administrative verification. Triggers disambiguation with FF_LAB_2.",
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Entrance Area Lab 2 Desktop PCs",
+        "category": "IT & Network",
+        "quantity": 25,
+        "model": "Dell OptiPlex 7090",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "lan_network",
+        "label": "Managed Ethernet LAN & Switch",
+        "category": "IT & Network",
+        "quantity": 25,
+        "model": "Cisco Catalyst 2960-X",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Wi-Fi Access Point",
+        "category": "IT & Network",
+        "quantity": 1,
+        "model": "Cisco Catalyst 9115AX",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Lab Teaching Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "model": "Epson EB-982W",
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "LED Ceiling Lights",
+        "category": "Electrical",
+        "quantity": 8,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Workstation UPS & Power Outlets",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "FAC_LIBRARY",
+    "displayName": "Jnana Chetana Central Library & Information Center",
+    "officialName": "Jnana Chetana Library & Information Centre",
+    "aliases": [
+      "Library",
+      "Central Library",
+      "Jnana Chetana",
+      "Book Bank",
+      "Reading Room"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_LIBRARY",
+    "floorId": "MULTI_FLOOR",
+    "locationType": "Hall",
+    "description": "Multi-level central library housing 85,000+ volumes, IEEE subscriptions, and 60-seat digital library.",
+    "nearbyLocationIds": [
+      "BLD_ADMIN",
+      "BLD_MAIN_ACADEMIC"
+    ],
+    "connectedLocationIds": [
+      "BLD_ADMIN"
+    ],
+    "navigationInstructions": "Adjacent to Silver Jubilee Building facing the eastern garden walkway.",
+    "coordinates": {
+      "x": 88,
+      "y": 44
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Digital Library & OPAC Terminal PCs",
+        "category": "IT & Network",
+        "quantity": 60,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Central Library Multi-Zone Wi-Fi APs",
+        "category": "IT & Network",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "xerox",
+        "label": "Library Reference Photocopier",
+        "category": "Reprographics",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Library Issue Desk Printer & RFID Scanner",
+        "category": "Reprographics",
+        "quantity": 2,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "water_cooler",
+        "label": "Library Drinking Water Cooler",
+        "category": "Plumbing & Water",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Digital Section Split AC Units",
+        "category": "HVAC & Cooling",
+        "quantity": 4,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Reading Hall Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 20,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Reading Hall LED Tube Lights",
+        "category": "Electrical",
+        "quantity": 32,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "cctv",
+        "label": "Library Entry & Stack CCTV Cameras",
+        "category": "Security & Surveillance",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Study Carrel Power Sockets",
+        "category": "Electrical",
+        "quantity": 15,
+        "status": "OPERATIONAL"
+      }
+    ]
+  },
+  {
+    "locationId": "BLD_ADMIN",
+    "displayName": "Silver Jubilee Administrative Building",
+    "officialName": "Silver Jubilee Administrative Complex",
+    "aliases": [
+      "Admin Block",
+      "Silver Jubilee Building",
+      "Administration",
+      "Director Office",
+      "Accounts"
+    ],
+    "campusId": "CAMPUS_BELAGAVI",
+    "buildingId": "BLD_ADMIN",
+    "floorId": "ALL",
+    "locationType": "Building",
+    "description": "Houses the Principal/Director office, examination cell, admissions helpline, and conference halls.",
+    "nearbyLocationIds": [
+      "FAC_LIBRARY",
+      "PARK_FACULTY"
+    ],
+    "connectedLocationIds": [
+      "FAC_LIBRARY"
+    ],
+    "coordinates": {
+      "x": 84,
+      "y": 52
+    },
+    "mapImageId": "IMG_AERIAL_CAMPUS",
+    "status": "verified",
+    "source": "OFFICIAL_KLE",
+    "isVerified": true,
+    "createdAt": "2026-10-09T08:00:00Z",
+    "updatedAt": "2026-10-09T08:00:00Z",
+    "devices": [
+      {
+        "deviceKey": "desktop_pc",
+        "label": "Administrative & Exam Cell PCs",
+        "category": "IT & Network",
+        "quantity": 25,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "printer",
+        "label": "Admin Office Printers & Scanners",
+        "category": "Reprographics",
+        "quantity": 5,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "projector",
+        "label": "Boardroom Conference Projector",
+        "category": "Classroom Equipment",
+        "quantity": 1,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "ac",
+        "label": "Administrative Wing AC Units",
+        "category": "HVAC & Cooling",
+        "quantity": 6,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "wifi_ap",
+        "label": "Admin Complex Wi-Fi APs",
+        "category": "IT & Network",
+        "quantity": 3,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "light",
+        "label": "Office LED Lights",
+        "category": "Electrical",
+        "quantity": 20,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "fan",
+        "label": "Ceiling Fans",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      },
+      {
+        "deviceKey": "switchboard",
+        "label": "Office Switchboards",
+        "category": "Electrical",
+        "quantity": 10,
+        "status": "OPERATIONAL"
+      }
+    ]
+  }
+]

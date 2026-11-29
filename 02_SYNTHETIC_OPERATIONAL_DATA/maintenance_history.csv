@@ -1,0 +1,8 @@
+log_id,ticket_id,asset_id,location_id,service_type,technician_name,action_taken,parts_replaced,cost_inr,serviced_date,provenance
+MNT-2026-001,TCK-2026-001,ASSET_PROJ_MB106,FF_MB106,Corrective,Demo AV/IT Technician,Lamp diagnostics, HDMI cable run checked and projector filter cleaned,High-speed HDMI 15m cable,1250,2026-09-15,SYNTHETIC_DEMO
+MNT-2026-002,TCK-2026-002,ASSET_AP_LAB2,FF_LAB_2,Network Configuration,Demo Network Technician,PoE port cycle and channel reboot to 5GHz Band 4,None,0,2026-09-18,SYNTHETIC_DEMO
+MNT-2026-003,TCK-2026-003,ASSET_COOLER_CANTEEN,FAC_CANTEEN,Plumbing,Demo Plumbing Technician,Replaced deteriorated drain pipe hose and inlet valve seal,Braided inlet hose and 32mm drain pipe,480,2026-09-22,SYNTHETIC_DEMO
+MNT-2026-004,TCK-2026-004,ASSET_XEROX_01,FAC_XEROX,Preventive & Roller,Demo Reprographics Technician,Feed roller refurbishment and dust cleanup,Paper feed roller set,1800,2026-09-26,SYNTHETIC_DEMO
+MNT-2026-005,TCK-2026-005,ASSET_SUBSTATION_GATE,GATE_MAIN,Electrical Safety,Demo Electrical Technician,Short-circuit isolation and terminal box waterproofing,Industrial cable terminal lug and seal,650,2026-09-28,SYNTHETIC_DEMO
+MNT-2026-006,TCK-2026-006,ASSET_FLUSH_SF_TOILET,SF_BOYS_TOILET,Sanitation,Demo Plumbing Technician,Replaced half-turn ceramic cartridge for leaking tap,Jaquar quarter-turn brass spindle,320,2026-10-01,SYNTHETIC_DEMO
+MNT-2026-007,TCK-2026-007,ASSET_AUDIO_MB106,FF_MB106,Classroom AV,Demo AV/IT Technician,Added ground loop isolator between PC sound output and amplifier,Ground loop audio filter,450,2026-10-04,SYNTHETIC_DEMO

@@ -1,0 +1,402 @@
+﻿COMPLETE APPLICATION WORKFLOW REPORT
+Campus Operations Management with Agentic RAG
+Project: Senior_design_project-main
+Report purpose: Explain the user experience, processing flow, roles, technologies, data, and important behavior boundaries in plain language.
+Prepared from a read-only review of the project source code.
+
+======================================================================
+1. WHAT THIS APPLICATION DOES
+======================================================================
+
+This is a campus operations web application. A user can look up campus places, ask questions about campus information, or report a maintenance or equipment problem. A report is checked against the campus location and equipment lists, analyzed, and normally sent to an administrator for approval. An assigned technician can record work. The person who reported the problem then confirms the repair or disputes it.
+
+The system also includes an evidence-based campus question-answering feature, a campus location directory, administrator tools, and role-specific dashboards.
+
+The application has two related but separate information flows:
+
+1) The issue-routing flow uses the local campus directory, local ticket and maintenance records, rule-based text analysis, and local synthetic standard operating procedure (SOP) files.
+2) The Campus Knowledge Assistant uses Gemini, LangChain, LangGraph, Qdrant, and MongoDB for a separate question-answering and document-indexing flow.
+
+A visible "AI" label does not mean that every decision is made by a language model. Issue category, urgency, emergency keywords, location and device checks use deterministic code and local data. The Campus Knowledge Assistant uses Gemini for scope classification, embeddings, and answer generation.
+
+======================================================================
+2. HOW TO START IT EACH TIME
+======================================================================
+
+Open two PowerShell terminals and leave both running.
+
+Qdrant is hosted as a managed cloud service. Configure QDRANT_URL and QDRANT_API_KEY in the server environment; there is no local vector database process to start.
+
+
+
+Terminal 2 - web application:
+
+Set-Location "E:\certchain\Senior_design_project-main\Senior_design_project-main"
+npm run dev
+
+Open this address in a browser:
+
+http://localhost:3000
+
+Qdrant stores vectors in the configured cloud cluster. The application also needs configured Gemini and MongoDB services for Knowledge Assistant indexing and chat. Credentials are read by the server environment and must not be committed.
+
+The normal startup command does not index the knowledge documents into the Gemini/Qdrant/MongoDB knowledge pipeline. An administrator must use the Knowledge Sources screen to index bundled files or upload approved documents when that knowledge index needs to be populated.
+
+======================================================================
+3. WHAT HAPPENS FROM OPENING THE WEBSITE
+======================================================================
+
+Step 1 - The browser requests the website.
+
+In development, Express starts Vite in middleware mode. Vite serves the React and TypeScript user interface while Express serves the application's API from the same local server. The server normally uses port 3000. Qdrant is a separately managed vector service.
+
+Step 2 - The sign-in page appears.
+
+The main application starts with no current user in its browser state. It clears the older saved-user browser key and displays the sign-in / student-registration page. The theme preference is saved separately in the browser. Location and staff directory data are requested to populate the interface.
+
+Step 3 - The user signs in or registers.
+
+Sign-in sends the email and password to the server. The server finds the account in the local users data and checks a scrypt password hash. On success, it creates a random server-side session and sends an HttpOnly, SameSite=Strict session cookie. The browser then receives the public profile, without its password hash or salt.
+
+A new account can be registered as a student only, using an @kletech.ac.in email and a password between 10 and 128 characters. Registration creates the account, saves a password hash, adds a welcome notification, and signs that user in. A new user cannot select the faculty, staff, or admin role in the registration form. Those accounts must already be provisioned.
+
+A failed sign-in leaves the user on the sign-in page. Invalid request data can produce a 400 response; an unknown email or wrong password produces a 401 response. The session lasts up to eight hours in the running server process. The session map is held in server memory, so restarting the server invalidates existing sessions. The browser application also starts at the sign-in screen on reload instead of restoring a saved role from local storage.
+
+Step 4 - The server supplies data for that signed-in identity.
+
+After login, the application loads tickets and notifications from authenticated endpoints. An administrator also loads approval counts. Browser state for tickets, notifications, and the verification dialog is cleared when signing out or switching accounts, and responses from a previous account are guarded before being applied to the active browser state.
+
+Step 5 - A role-specific dashboard and common navigation appear.
+
+Students, faculty, staff, and technicians see their own dashboard plus campus overview, directory/map, campus AI, and issue reporting. Administrators see their operations dashboard plus AI Decision Center, User & Role Access, Campus Layout, Knowledge Base, and Evaluation Suite. The app redirects away from tabs outside the current role's set, and the server checks the signed-in role for protected operations too.
+
+Step 6 - A user action sends a request to Express.
+
+The browser sends a request to an Express endpoint. For protected operations, the server reads the session cookie and looks up the account itself; it does not trust a user ID or role supplied by the browser to decide who is making that protected request. The server validates permissions and data, reads or updates its data store, and returns a response. React updates the relevant screen and fetches refreshed data when needed.
+
+Step 7 - The user signs out.
+
+Sign-out calls the logout endpoint, clears the session cookie, clears account-specific ticket and notification state in the browser, and returns the interface to sign-in.
+
+======================================================================
+4. ROLES AND THEIR NORMAL WORK
+======================================================================
+
+STUDENT
+- Can create a student account through the KLE email registration form.
+- Can report a campus issue and view their own submitted tickets.
+- Can receive ticket-specific notifications.
+- Can inspect work submitted on one of their own tickets, rate it, confirm it, or dispute it.
+- Cannot approve technician assignments.
+- Ticket reads are limited to the authenticated student's own reports. A student cannot verify a ticket submitted by another person.
+
+FACULTY
+- Can sign in using a provisioned faculty account, report a campus issue, and verify or dispute a ticket they personally submitted.
+- Sees only tickets they submitted and cannot decide administrator approval requests.
+
+STAFF
+- Can sign in using an account assigned the staff role, report campus issues, view their own tickets, and verify work on their own reports.
+- Cannot start or submit technician work unless an administrator changes the account to technician and links a technician record.
+
+TECHNICIAN
+- Can view tickets assigned to staff records linked to their authenticated account, plus their own reports.
+- Can start work on a ticket assigned to them and submit work notes, parts, and cost.
+- Submitting work moves the ticket to WORK_SUBMITTED and asks its reporter to verify.
+- Cannot verify or close another person's ticket. Only the person who submitted the ticket can confirm or dispute its submitted work.
+- The server checks both the technician role and the staff assignment link before allowing work to start or be submitted.
+
+ADMINISTRATOR
+- Has an administrator dashboard and the full ticket list.
+- Can review approval requests and approve or reject proposed dispatches.
+- Can publish announcements for all users or for a selected user role.
+- Can assign student, faculty, staff, technician, and administrator roles in User & Role Access. Technician accounts must be linked to a campus technician record.
+- Cannot change their own role or demote the last administrator account.
+- Sees Layout Manager, Knowledge Sources, and Evaluation Suite in the main navigation.
+- Can view the user list through a protected admin endpoint. Role changes apply to server requests immediately; an open browser refreshes its role within a few seconds.
+- Knowledge-source changes additionally require the separate KNOWLEDGE_ADMIN_TOKEN. Being an application admin alone does not substitute for that token.
+
+GUEST / NOT SIGNED IN
+- Sees the sign-in and student-registration page rather than a dashboard.
+- Protected ticket, notification, approval, user-management, knowledge, and complaint endpoints reject requests without a valid session.
+- Campus location directory reads and the health endpoint are public so visitors can browse campus information before sign-in.
+
+ACCOUNT PROVISIONING
+- Demo and existing accounts are stored in the project's local data files. Demo account passwords are configured through environment variables, not displayed by the application. Some older accounts need an administrator to provision a password hash before sign-in will work.
+- Account role is stored on the server-side user record. The public registration page cannot grant admin, faculty, or technician rights.
+- The shared account header displays the signed-in user's name and role badge; it does not provide a role switcher. Demonstrate each dashboard by signing in as a separate account.
+
+======================================================================
+5. COMMON SCREENS AND WHAT A USER CAN DO
+======================================================================
+
+CAMPUS OVERVIEW
+- Shows campus overview content and lets a user search location names, IDs, aliases, and descriptions.
+- Selecting a result opens it in Directory & Map.
+- Provides shortcuts to report an issue, explore the directory, or ask the campus assistant.
+
+DIRECTORY & MAP
+- Lets a user filter the directory by floor and search location names or IDs.
+- Selecting a place shows its description and associated campus details, such as building/floor, nearby or connected places, and recorded devices when available.
+- From a selected location, the user can open an issue report with the venue preselected or ask the Knowledge Assistant about the place.
+
+REPORT & TRACK ISSUE
+- Accepts a natural-language description and can use a selected venue or try to resolve one from the description.
+- Runs analysis while the user types, then submits the report through the authenticated server route.
+- Shows the user's tickets and relevant statuses.
+- Provides examples and an expandable explanation of the five agent roles. Example buttons populate a sample scenario; they do not independently submit it.
+
+NOTIFICATIONS
+- Shows items the authenticated user is allowed to see.
+- A recipient-specific notification is addressed to that user ID. Shared announcements can be shown to the target role or to all roles.
+- Users can mark one item or all visible items as read. Read state for shared announcements is tracked separately for each account.
+- Ticket notifications are checked against the ticket owner or technician assignment for student and staff accounts.
+
+AI DECISION CENTER
+- Lists pending and previously decided approval requests.
+- The administrator can approve or reject a proposed assignment.
+- The tab is shown only to administrators, and both listing and decision endpoints require an authenticated admin.
+
+CAMPUS LAYOUT MANAGER (ADMIN UI)
+- Provides a campus location registry where an administrator can create, edit, or delete locations and maintain device lists and location attributes.
+- Can export the current location list as JSON.
+- A location change triggers a refresh and re-index of the legacy local RAG directory content.
+- Both the interface and the corresponding location write endpoints require administrator access.
+
+KNOWLEDGE SOURCES (ADMIN UI)
+- Shows whether Gemini, MongoDB, Qdrant, and the knowledge administrator token are configured.
+- Lists indexed-document metadata; accepts one UTF-8 .md or .txt file up to 5 MiB.
+- Can index the bundled official campus Markdown and synthetic SOP Markdown files.
+- Can remove an indexed document and its Qdrant vectors.
+- Official KLE uploads require a source URL on kletech.ac.in. Duplicate document content is detected by SHA-256 hash.
+- Indexing splits content into chunks of 1,000 characters with 150 characters of overlap, obtains Gemini embeddings, stores text vectors and searchable metadata in Qdrant, and stores metadata/status in MongoDB.
+- Upload, bundled sync, and deletion endpoints require the knowledge admin token. The web page asks for that token separately from the campus login.
+- Live crawling is not implemented. The crawl API returns HTTP 501.
+
+======================================================================
+6. FULL ISSUE-TO-REPAIR WORKFLOW
+======================================================================
+
+A. The person describes a problem.
+
+Example: "The Wi-Fi is dropping in Lab 2." The report screen sends the text to a lightweight analysis endpoint while the user types. If a venue was selected in the directory, that selection is supplied as the venue override.
+
+B. Location resolution runs.
+
+The analyzer compares the text with the local campus location registry. It uses names, aliases, and location IDs. If terms match more than one place (for example, a lab name without a floor), the interface asks the user to clarify. The user can choose a directory result manually.
+
+If no place can be resolved, a normal non-emergency report asks the user to select a valid campus location before submitting. The implementation permits a keyword-detected emergency to continue without a matched location; such a report can have an UNKNOWN location, which an administrator or operations user will need to investigate.
+
+C. Category, urgency, duplicates, and devices are checked.
+
+The current analyzer uses keyword rules to classify common categories: classroom projector/AV, IT and network, computer/workstation, lab equipment, printer/copier, plumbing/sanitation, air conditioning, and electrical fixtures. It assigns a starting priority and recommends an agent category from those rules.
+
+Emergency detection is a keyword check for terms such as spark, fire, smoke, shock, gas leak, collapse, bleeding, or severe injury. It is not a live emergency-service connection or a trained safety assessment.
+
+The location's known equipment list is checked against any device named in the complaint. If the described item is not listed at the selected venue, submission is blocked with a message and, where available, suggested venues that contain a matching device. The user can correct the venue or description and retry. General facility reports can pass without a specific device match.
+
+The analyzer also searches existing local tickets for likely duplicates using shared location and text terms, and shows possible matches and previous resolutions. This is a warning aid; a potential duplicate is not necessarily an automatic rejection.
+
+D. The complaint orchestrator prepares a proposal.
+
+For an eligible complaint, the server searches local ticket history and maintenance records, retrieves a relevant synthetic SOP passage, chooses a specialist category, and suggests an available technician based on category and location. This is rule-based routing and retrieval over local files, not a free-running autonomous model making arbitrary changes.
+
+E. The user sees the ticket and the pending approval state.
+
+The authenticated server identity supplies the ticket requester ID and name. The browser cannot choose another requester's identity for this complaint route. A ticket and a linked approval request are created. The normal status is PENDING_APPROVAL. The response shows the analysis, recommended agent/technician, possible similar tickets, and the approval request ID.
+
+F. The administrator makes a decision.
+
+The admin opens AI Decision Center and reviews the suggested technician, priority, and reason.
+- Approve: the ticket becomes ASSIGNED, the supervisor approval flag is set, and the assignment is saved.
+- Reject: the approval request is marked REJECTED. The current code does not also cancel or change the linked ticket, so it can remain PENDING_APPROVAL.
+- Only the authenticated admin can call the approval decision endpoint.
+
+G. The assigned technician starts and records work.
+
+The technician sees their assigned queue. Start Work changes an eligible ASSIGNED or REOPENED_DISPUTED ticket to IN_PROGRESS. The assigned technician records a repair description, optional replaced parts, and cost, then submits it. The server changes the state to WORK_SUBMITTED, writes a maintenance-history record, and creates notifications for the reporter and administrator.
+
+A technician cannot move the ticket directly to the verified-closed state through the work endpoint.
+
+H. The original reporter verifies or disputes.
+
+The reporter gets a notification and opens the verification screen.
+- Confirm: the reporter can submit a one-to-five-star rating and feedback. The ticket becomes CLOSED_VERIFIED and includes verification time and details. The assigned technician and administrator receive ticket-specific notifications.
+- Dispute: a reason is required by the interface. The server changes the ticket to REOPENED_DISPUTED, raises priority to HIGH, records the dispute reason, and notifies the assigned technician and administrator. The technician can start work again and submit an updated resolution.
+- Only the exact student/faculty requester can perform this step, and only while the ticket is WORK_SUBMITTED.
+- A student probing another student's ticket receives a not-found response. A non-owner faculty member is rejected. A staff member and administrator cannot sign off as the requester.
+
+Typical state sequence:
+
+PENDING_APPROVAL
+    -> ASSIGNED
+    -> IN_PROGRESS
+    -> WORK_SUBMITTED
+    -> CLOSED_VERIFIED
+
+If disputed:
+
+WORK_SUBMITTED
+    -> REOPENED_DISPUTED
+    -> IN_PROGRESS
+    -> WORK_SUBMITTED
+    -> CLOSED_VERIFIED
+
+Legacy sample records may already have RESOLVED status. That is an older seeded status and is distinct from the reporter-confirmed CLOSED_VERIFIED state.
+
+======================================================================
+7. CAMPUS KNOWLEDGE ASSISTANT WORKFLOW
+======================================================================
+
+The question-answering screen has a source-scope selector: Official KLE, Synthetic Demo SOPs, or Uploaded Sources. It sends the question (up to 2,000 characters), selected provenance, and a conversation ID to /api/chat.
+
+1) Gemini classifies whether the question is about campus operations, services, facilities, institutional information, or navigation.
+2) If it is out of scope, the system returns an insufficient-evidence response.
+3) If it is in scope, Gemini creates a query embedding. LangChain's retriever asks Qdrant for up to six nearby text chunks within the selected source scope.
+4) Results below the minimum relevance threshold are removed.
+5) LangGraph controls the classify -> retrieve -> answer/insufficient-evidence workflow.
+6) Gemini is prompted to answer from retrieved evidence and add source markers.
+7) The server validates that cited marker IDs refer to actual retrieved documents. If the answer has no valid markers, it returns an insufficient-evidence response.
+8) The user sees the answer and source cards with title, provenance, excerpt, and, where applicable, a source link.
+9) The question, answer, citations, provenance, timestamp, and conversation/request IDs are stored in MongoDB. This record does not include a campus user ID.
+
+The chat endpoint limits requests to 30 per IP address per minute. Bad input can return HTTP 400; excess requests return HTTP 429; missing configuration or unavailable services can return HTTP 503 with a request ID. A weak or empty knowledge index can produce an insufficient-evidence answer. Citation checking confirms that a citation marker maps to a retrieved source; it does not prove that every answer sentence is fully supported.
+
+======================================================================
+8. TECHNOLOGIES AND DATA STORAGE
+======================================================================
+
+USER INTERFACE
+- React and TypeScript render the screens and hold the current interface state.
+- Vite serves the user interface during local development.
+- Tailwind CSS styles the pages.
+- The theme preference is kept in browser local storage.
+
+APPLICATION SERVER
+- Node.js with Express and TypeScript runs the API and, in development, connects Vite middleware.
+- The server loads environment configuration from .env.
+- Authentication passwords are hashed with Node's scrypt; the session cookie is HttpOnly and SameSite=Strict.
+
+LOCAL CAMPUS OPERATIONS DATA
+- Ticketing, users, notifications, locations, staff, assets, maintenance history, approvals, images, and audit entries are stored in JSON files under data/db, relative to the application working directory.
+- The JSON database caches data in memory while the server runs and writes collection files when records change.
+- Correct working directory matters: start npm from the nested project folder so these paths point to the project's data/db folder.
+
+CAMPUS KNOWLEDGE ASSISTANT DATA
+- Qdrant Cloud stores embedded text chunks and vectors in the configured cluster.
+- Gemini supplies classification, embeddings, and generated answers.
+- LangChain supplies text splitting, embeddings integration, and retrieval integration.
+- LangGraph routes question processing through explicit workflow nodes.
+- MongoDB stores indexed-document metadata/status and chat request records. The uploaded text chunks themselves are stored in Qdrant.
+- The .env file contains service configuration and secrets. Never copy its secret values into this report, screenshots, or source control.
+
+LEGACY LOCAL SOP SEARCH
+- A separate local RAG pipeline reads official Markdown, synthetic agent SOP Markdown, and location records at server start. It uses local text matching for the issue-routing workflow. This is distinct from the Gemini/Qdrant/MongoDB question-answering pipeline.
+
+======================================================================
+9. COMMON CONDITIONS AND RESPONSES
+======================================================================
+
+- No session on a protected endpoint: HTTP 401; sign in again.
+- Signed-in user with a role not allowed for an action: HTTP 403.
+- Ticket or document ID not found or not visible: HTTP 404.
+- Attempted ticket transition in the wrong state: HTTP 409.
+- Empty or invalid complaint/question: validation message, commonly HTTP 400.
+- Ambiguous room or building: choose the intended directory result.
+- No venue in a normal issue report: choose a campus location.
+- Reported device not registered at venue: blocked; correct the device or venue.
+- Invalid ticket-verification action: HTTP 400.
+- Reporter tries verification before technician submits work: HTTP 409.
+- Student tries to verify another student's ticket: not found.
+- Unsupported upload file or encoding: HTTP 400 or 415.
+- Upload greater than 5 MiB: HTTP 413.
+- Duplicate document content: HTTP 409.
+- Wrong/missing knowledge administrator token: HTTP 401.
+- Question is outside campus scope or lacks relevant indexed evidence: explanatory insufficient-evidence answer.
+- Too many chat questions: HTTP 429, with Retry-After.
+- Knowledge service not configured or unavailable: HTTP 503.
+- Live web crawling: not available; HTTP 501.
+- Server restart: active in-memory login sessions expire; sign in again.
+- Qdrant unavailable: knowledge retrieval/indexing cannot reach the configured vector service.
+- MongoDB or Gemini unavailable: knowledge indexing/chat can fail even while the basic ticket application remains available.
+- /api/health displays configuration flags. A configured flag is not a full end-to-end check that every external service can currently be reached.
+
+======================================================================
+10. IMPORTANT IMPLEMENTATION BOUNDARIES
+======================================================================
+
+Role checks are applied by the Express server as well as by the interface. These remaining limits describe the scope of this local campus demo:
+
+1) Account provisioning
+- Public registration always creates a student account. Faculty, staff, technician, and administrator access must be assigned by an administrator to an existing account.
+- Technician work requires an administrator to link that account to at least one technician staff record. Old seeded references to missing demo users are cleared at server startup so those records can be reassigned.
+- Signed-in browsers check the server for the current account role every three seconds, so a role change updates the visible dashboard without signing out and back in.
+- There is no connection to a university identity provider or HR directory in this project.
+
+2) Local data and notifications
+- Accounts, tickets, notifications, locations, and other records are stored in local project data files. The session store is in memory, so restarting the server signs users out.
+- Notifications appear in the in-app drawer. This project does not send email, SMS, or push notifications.
+
+3) Knowledge and emergency services
+- Knowledge-source changes require an application administrator session and the separate KNOWLEDGE_ADMIN_TOKEN.
+- Emergency detection uses local keyword rules; the app does not contact campus security, dispatch, or external emergency services.
+
+4) Public campus directory
+- Health and campus location/device directory reads are public to support browsing before sign-in. Ticket data, staff records, assets, maintenance history, AI issue analysis, and campus chat require authentication. Administrative writes require an administrator session.
+
+Use the workflow below to demonstrate the implemented role and ticket controls; do not treat the local demo as a connected university identity or emergency-response system.
+
+======================================================================
+11. DEMONSTRATION SCRIPT
+======================================================================
+
+A. Student reports a problem
+1. Configure QDRANT_URL and QDRANT_API_KEY, then start the app as described in Section 2.
+2. Sign in to a provisioned student account or register a new KLE student account.
+3. Open Directory & Map and select the place where the issue exists.
+4. Open Report & Track Issue. Describe the problem, for example: "Wi-Fi is not working in Lab 2."
+5. Check the selected location, category/priority analysis, venue-device result, and any similar-ticket warning.
+6. Submit the report. Note the created ticket ID and PENDING_APPROVAL state.
+
+B. Administrator approves it
+1. Sign out and sign in to a provisioned admin account.
+2. Open AI Decision Center.
+3. Review the pending request and approve it.
+4. The ticket should move to ASSIGNED. If rejected, the approval record is marked rejected; in this version the ticket itself can remain pending.
+
+C. Technician records work
+1. Sign in as the technician linked to the assigned staff record.
+2. Open the Technician Dashboard and choose the assigned ticket.
+3. Start the work, then submit a resolution note and any parts/cost information.
+4. The state becomes WORK_SUBMITTED. The original reporter should receive a verification notification.
+
+D. Reporter closes or reopens it
+1. Sign in as the original student/faculty reporter.
+2. Open the work-submitted notification or their ticket.
+3. Confirm with a rating and feedback to make it CLOSED_VERIFIED.
+4. Or dispute with an explanation to make it REOPENED_DISPUTED at HIGH priority. The assigned technician can then work on it again.
+
+E. Ask a campus knowledge question
+1. As admin, open Knowledge Sources and enter the knowledge admin token.
+2. Index bundled documents or upload an approved UTF-8 Markdown/text file.
+3. Ensure Gemini, MongoDB, and Qdrant are configured and available.
+4. Open Ask Campus AI and choose the appropriate source scope.
+5. Ask a campus question and inspect the citations returned with the answer.
+6. If evidence is missing or the question is outside scope, the system should say it cannot find enough evidence.
+
+======================================================================
+12. STATUS GLOSSARY
+======================================================================
+
+PENDING_APPROVAL - A report is recorded and awaits an administrator's dispatch decision.
+ASSIGNED - An administrator approved or assigned the technician.
+IN_PROGRESS - The assigned technician has started work.
+WORK_SUBMITTED - Technician says work is complete; reporter verification is required.
+REOPENED_DISPUTED - Reporter says the issue remains; ticket was reopened and priority raised.
+CLOSED_VERIFIED - The original reporter confirmed the repair and closed the ticket.
+RESOLVED - Legacy seeded/older resolved state, not the same as the newer reporter sign-off state.
+PENDING / APPROVED / REJECTED - Approval request states, separate from the ticket's own status.
+
+======================================================================
+END OF REPORT
+======================================================================
+

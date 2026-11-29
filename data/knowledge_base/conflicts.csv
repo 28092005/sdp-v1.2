@@ -1,0 +1,2 @@
+conflict_id,field,entity,source_a_url,source_a_value,source_b_url,source_b_value,detected_at,status,resolution_note
+CONF-001,contact_phone,Campus Reception,https://www.kletech.ac.in/belagavi/,+91-831-2440300,https://www.kletech.ac.in/belagavi/student-welfare/,+91-831-2440301,2026-10-09T08:00:20Z,FLAGGED_MULTI_VALUE,Both phone lines valid (Primary trunk line vs direct welfare extension). Preserved both sources.

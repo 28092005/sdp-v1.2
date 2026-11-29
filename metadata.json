@@ -1,0 +1,7 @@
+{
+  "name": "KLE Campus Knowledge Base & Agentic RAG Operations",
+  "description": "AI-Powered Campus Operations Management System for KLE Technological University, Dr. M. S. Sheshgiri Campus, Belagavi featuring source-grounded RAG, campus digital directory, spatial navigation, and agentic complaint routing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

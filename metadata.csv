@@ -1,0 +1,11 @@
+document_id,title,category,campus,source_url,source_title,retrieved_timestamp,last_verified_timestamp,document_type,provenance,confidence_score
+KLE_DOC_OVERVIEW,Campus Overview and History,General Infrastructure,KLE Belagavi,https://www.kletech.ac.in/belagavi/,KLE Tech Belagavi Campus,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_PROGRAMS,Academic Programs and Admissions,Admissions,KLE Belagavi,https://www.kletech.ac.in/belagavi/admissions/,Admissions & Eligibility,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_DEPTS,Academic Departments & Facilities,Academics,KLE Belagavi,https://www.kletech.ac.in/belagavi/departments/,Departments & Labs,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_LIBRARY,Jnana Chetana Library & Information Center,Library & Services,KLE Belagavi,https://www.kletech.ac.in/belagavi/library/,Library Services & Rules,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_HOSTEL,Hostel Accommodations & Student Living,Student Life,KLE Belagavi,https://www.kletech.ac.in/belagavi/hostel/,Hostels and Mess Rules,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_SPORTS,Sports Gymnasium & Physical Education,Sports & Amenities,KLE Belagavi,https://www.kletech.ac.in/belagavi/sports/,Sports and Gymnasium,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_TRANSPORT,Campus Transportation & Parking,Transport,KLE Belagavi,https://www.kletech.ac.in/belagavi/transport/,Transport & Bus Routes,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_PLACEMENT,Training and Placement Cell,Career,KLE Belagavi,https://www.kletech.ac.in/belagavi/placement/,Placement Statistics & Drives,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_CTIE,Innovation Incubation & CTIE,Research & Innovation,KLE Belagavi,https://www.kletech.ac.in/belagavi/ctie/,CTIE & IDEA Lab,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0
+KLE_DOC_SERVICES,Student Welfare Amenities & Campus Services,Student Services,KLE Belagavi,https://www.kletech.ac.in/belagavi/student-welfare/,Student Welfare & Grievances,2026-10-09T08:00:00Z,2026-10-09T08:00:00Z,MARKDOWN,OFFICIAL_KLE,1.0

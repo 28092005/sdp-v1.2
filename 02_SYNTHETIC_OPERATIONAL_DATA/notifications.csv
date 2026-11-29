@@ -1,0 +1,5 @@
+notification_id,user_id,title,message,type,is_read,created_at,provenance
+NOTIF-001,USR_001,Ticket Resolved: Wi-Fi in Lab 2,Your ticket TCK-2026-002 regarding Lab 2 Wi-Fi has been resolved by technician Demo Network Technician.,SUCCESS,true,2026-09-18T15:25:00Z,SYNTHETIC_DEMO
+NOTIF-002,USR_002,Ticket Resolved: Projector MB106,Your ticket TCK-2026-001 has been resolved. HDMI cable replaced.,SUCCESS,true,2026-09-15T11:50:00Z,SYNTHETIC_DEMO
+NOTIF-003,USR_004,Electrical Maintenance Notice,Routine circuit breaker inspection scheduled for Main Gate panel at 6 PM.,INFO,true,2026-09-28T18:00:00Z,SYNTHETIC_DEMO
+NOTIF-004,USR_005,New Assigned Ticket: MB106 Projector,Ticket TCK-2026-001 assigned to you for inspection.,ASSIGNMENT,true,2026-09-15T09:35:00Z,SYNTHETIC_DEMO

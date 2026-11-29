@@ -1,0 +1,11 @@
+asset_id,name,category,location_id,model_number,serial_number,status,last_serviced_date,provenance
+ASSET_PROJ_MB106,Ceiling Mounted Projector,Classroom Equipment,FF_MB106,Epson PowerLite EB-982W,EP-982W-9921,ACTIVE,2026-08-15,SYNTHETIC_DEMO
+ASSET_PROJ_MB105,Ceiling Mounted Projector,Classroom Equipment,FF_MB105,Epson PowerLite EB-982W,EP-982W-8812,ACTIVE,2026-07-20,SYNTHETIC_DEMO
+ASSET_AP_LAB2,Cisco Enterprise Wi-Fi Access Point,IT & Network,FF_LAB_2,Cisco Catalyst 9115AX,CS-AP9115-3341,ACTIVE,2026-09-01,SYNTHETIC_DEMO
+ASSET_AP_LAB1,Cisco Enterprise Wi-Fi Access Point,IT & Network,FF_LAB_1,Cisco Catalyst 9115AX,CS-AP9115-3340,ACTIVE,2026-09-01,SYNTHETIC_DEMO
+ASSET_COOLER_CANTEEN,Industrial Water Cooler & Purifier,Plumbing & Water,FAC_CANTEEN,BlueStar RO+UV 150L,BS-150-RO-7711,ACTIVE,2026-08-10,SYNTHETIC_DEMO
+ASSET_COOLER_GATE,Drinking Water Fountain Cooler,Plumbing & Water,FAC_WATER_GATE,Voltas Commercial 80L,VOLT-80L-4421,ACTIVE,2026-08-01,SYNTHETIC_DEMO
+ASSET_XEROX_01,Heavy Duty Multifunction Copier,Reprographics,FAC_XEROX,Canon imageRUNNER ADV 4545i,CN-IR-4545-0912,ACTIVE,2026-09-12,SYNTHETIC_DEMO
+ASSET_SUBSTATION_GATE,Main LT Distribution Panel,Electrical,GATE_MAIN,L&T Substation Panel 415V,LT-415-8822,ACTIVE,2026-06-15,SYNTHETIC_DEMO
+ASSET_FLUSH_SF_TOILET,Sensor Flush & Valve Assembly,Plumbing & Sanitation,SF_BOYS_TOILET,Jaquar Commercial Flush,JQ-SF-2022,ACTIVE,2026-07-11,SYNTHETIC_DEMO
+ASSET_AUDIO_MB106,Amplifier & Column Speakers,Classroom Equipment,FF_MB106,Ahuja SSA-160EM,AH-160-5511,ACTIVE,2026-08-15,SYNTHETIC_DEMO

@@ -1,0 +1,23 @@
+[
+  {
+    "floorId": "FLR_GROUND",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorNumber": 0,
+    "displayName": "Ground Floor",
+    "description": "Saptarshi Function Hall, Exploration Lab, ESIOT Lab, ProComm Labs."
+  },
+  {
+    "floorId": "FLR_FIRST",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorNumber": 1,
+    "displayName": "First Floor",
+    "description": "Classrooms MB104-MB107, CS Lab 1-3, CCP Lab, CS HOD."
+  },
+  {
+    "floorId": "FLR_SECOND",
+    "buildingId": "BLD_MAIN_ACADEMIC",
+    "floorNumber": 2,
+    "displayName": "Second Floor",
+    "description": "Classrooms MB205-MB208, STEP Hall, C-ISHA Lab, Network Room, BCA/MCS Labs."
+  }
+]

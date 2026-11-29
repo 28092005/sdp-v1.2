@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* 
+ * KLE Technological University — Campus Management System Theme System
+ * Supports High-Aesthetic Clean Executive Light Mode & Refined Modern Slate Mode
+ */
+
+:root {
+  color-scheme: light;
+}
+
+/* =========================================================================
+   LIGHT THEME OVERRIDES (Clean, Crisp, Professional University Aesthetic)
+   ========================================================================= */
+
+html.light, 
+[data-theme="light"] {
+  color-scheme: light;
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* Base Body and Backgrounds */
+html.light body {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+}
+
+/* Remap dark card backgrounds to crisp light cards */
+html.light .bg-slate-950:not([data-theme-keep="dark"]),
+html.light .bg-slate-950\/90:not([data-theme-keep="dark"]),
+html.light .bg-slate-950\/80:not([data-theme-keep="dark"]),
+html.light .bg-slate-950\/70:not([data-theme-keep="dark"]),
+html.light .bg-slate-950\/60:not([data-theme-keep="dark"]),
+html.light .bg-slate-950\/50:not([data-theme-keep="dark"]),
+html.light .bg-slate-950\/40:not([data-theme-keep="dark"]) {
+  background-color: #f8fafc !important;
+  color: #0f172a;
+}
+
+html.light .bg-slate-900:not([data-theme-keep="dark"]),
+html.light .bg-slate-900\/95:not([data-theme-keep="dark"]),
+html.light .bg-slate-900\/90:not([data-theme-keep="dark"]),
+html.light .bg-slate-900\/85:not([data-theme-keep="dark"]),
+html.light .bg-slate-900\/80:not([data-theme-keep="dark"]),
+html.light .bg-slate-900\/75:not([data-theme-keep="dark"]),
+html.light .bg-slate-900\/70:not([data-theme-keep="dark"]) {
+  background-color: #ffffff !important;
+  color: #0f172a;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+}
+
+html.light .bg-slate-850:not([data-theme-keep="dark"]),
+html.light .bg-slate-800:not([data-theme-keep="dark"]),
+html.light .bg-slate-800\/80:not([data-theme-keep="dark"]),
+html.light .bg-slate-800\/60:not([data-theme-keep="dark"]),
+html.light .bg-slate-800\/40:not([data-theme-keep="dark"]) {
+  background-color: #f1f5f9 !important;
+  color: #1e293b;
+}
+
+/* Light Borders */
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/60,
+html.light .border-slate-700,
+html.light .border-slate-700\/80,
+html.light .border-slate-700\/90,
+html.light .border-slate-600,
+html.light .border-slate-600\/80 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Light Mode Typography (Preserving solid buttons and badges) */
+html.light h1:not([class*="text-amber"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-sky"]):not([class*="text-transparent"]),
+html.light h2:not([class*="text-amber"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-sky"]):not([class*="text-transparent"]),
+html.light h3:not([class*="text-amber"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-sky"]):not([class*="text-transparent"]),
+html.light h4:not([class*="text-amber"]):not([class*="text-rose"]):not([class*="text-emerald"]):not([class*="text-sky"]):not([class*="text-transparent"]) {
+  color: #0f172a !important;
+}
+
+html.light .text-slate-100:not(button):not(button *),
+html.light .text-slate-200:not(button):not(button *) {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300:not(button):not(button *) {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400:not(button):not(button *) {
+  color: #475569 !important;
+}
+
+html.light .text-slate-500:not(button):not(button *) {
+  color: #64748b !important;
+}
+
+/* Light mode Form Inputs & Textareas */
+html.light input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html.light textarea,
+html.light select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Light mode Hover states */
+html.light .hover\:bg-slate-800:hover,
+html.light .hover\:bg-slate-850:hover,
+html.light .hover\:bg-slate-900:hover {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+/* =========================================================================
+   DARK THEME REFINEMENT (Attractive Soft Midnight Slate, NOT Harsh Black)
+   ========================================================================= */
+
+html.dark, 
+[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0b1329;
+  color: #f8fafc;
+}
+
+html.dark body {
+  background-color: #0b1329 !important;
+  color: #f8fafc !important;
+}
+
+/* Soften pure pitch black bg-slate-950 into attractive deep sapphire slate */
+html.dark .bg-slate-950 {
+  background-color: #0f172a !important;
+}
+
+html.dark .bg-slate-950\/90,
+html.dark .bg-slate-950\/80 {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+}
+
+html.dark .bg-slate-900 {
+  background-color: #1e293b !important;
+}
+
+html.dark .border-slate-800 {
+  border-color: #334155 !important;
+}
+
+html.dark .border-slate-700 {
+  border-color: #475569 !important;
+}
+
+/* Smooth theme transition */
+body, 
+header, 
+footer, 
+main, 
+div, 
+section {
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}

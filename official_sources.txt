@@ -1,0 +1,14 @@
+# Official KLE Technological University, Belagavi Campus Verified Sources
+# Base Domain: https://www.kletech.ac.in/belagavi/
+# Provenance: OFFICIAL_KLE
+
+https://www.kletech.ac.in/belagavi/
+https://www.kletech.ac.in/belagavi/admissions/
+https://www.kletech.ac.in/belagavi/departments/
+https://www.kletech.ac.in/belagavi/library/
+https://www.kletech.ac.in/belagavi/hostel/
+https://www.kletech.ac.in/belagavi/sports/
+https://www.kletech.ac.in/belagavi/transport/
+https://www.kletech.ac.in/belagavi/placement/
+https://www.kletech.ac.in/belagavi/ctie/
+https://www.kletech.ac.in/belagavi/student-welfare/

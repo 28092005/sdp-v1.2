@@ -1,0 +1,79 @@
+[
+  {
+    "asset_id": "ASSET_PROJ_MB106",
+    "name": "Ceiling Mounted Epson Projector",
+    "category": "Classroom Equipment",
+    "location_id": "FF_MB106",
+    "model_number": "Epson PowerLite EB-982W",
+    "serial_number": "EP-982W-9921",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-08-15",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "asset_id": "ASSET_PROJ_MB105",
+    "name": "Ceiling Mounted Epson Projector",
+    "category": "Classroom Equipment",
+    "location_id": "FF_MB105",
+    "model_number": "Epson PowerLite EB-982W",
+    "serial_number": "EP-982W-8812",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-07-20",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "asset_id": "ASSET_AP_LAB2",
+    "name": "Cisco Enterprise Wi-Fi Access Point",
+    "category": "IT & Network",
+    "location_id": "FF_LAB_2",
+    "model_number": "Cisco Catalyst 9115AX",
+    "serial_number": "CS-AP9115-3341",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-09-01",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "asset_id": "ASSET_COOLER_CANTEEN",
+    "name": "Industrial Water Cooler & RO Purifier",
+    "category": "Plumbing & Water",
+    "location_id": "FAC_CANTEEN",
+    "model_number": "BlueStar RO+UV 150L",
+    "serial_number": "BS-150-RO-7711",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-08-10",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "asset_id": "ASSET_XEROX_01",
+    "name": "Heavy Duty Multifunction Photocopier",
+    "category": "Reprographics",
+    "location_id": "FAC_XEROX",
+    "model_number": "Canon imageRUNNER ADV 4545i",
+    "serial_number": "CN-IR-4545-0912",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-09-12",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "asset_id": "ASSET_SUBSTATION_GATE",
+    "name": "Main LT Distribution Panel",
+    "category": "Electrical",
+    "location_id": "GATE_MAIN",
+    "model_number": "L&T Substation Panel 415V",
+    "serial_number": "LT-415-8822",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-06-15",
+    "provenance": "SYNTHETIC_DEMO"
+  },
+  {
+    "asset_id": "ASSET_FLUSH_SF_TOILET",
+    "name": "Sensor Flush & Pillar Tap Assembly",
+    "category": "Plumbing & Sanitation",
+    "location_id": "SF_BOYS_TOILET",
+    "model_number": "Jaquar Commercial Flush",
+    "serial_number": "JQ-SF-2022",
+    "status": "ACTIVE",
+    "last_serviced_date": "2026-07-11",
+    "provenance": "SYNTHETIC_DEMO"
+  }
+]

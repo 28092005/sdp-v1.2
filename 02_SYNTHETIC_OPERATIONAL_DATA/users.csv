@@ -1,0 +1,9 @@
+user_id,name,email,role,department,phone,provenance
+USR_001,Demo Student,student.demo@example.invalid,student,Computer Science & Engineering,,SYNTHETIC_DEMO
+USR_002,Demo Faculty,faculty.demo@example.invalid,faculty,Computer Science & Engineering,,SYNTHETIC_DEMO
+USR_003,Demo Faculty 2,faculty2.demo@example.invalid,faculty,Electronics & Communication,,SYNTHETIC_DEMO
+USR_004,Campus Administrator,campus.admin@example.invalid,admin,Estate & Operations Management,,SYNTHETIC_DEMO
+USR_005,Demo AV/IT Technician,technician.demo@example.invalid,staff,Classroom AV & IT Support,,SYNTHETIC_DEMO
+USR_006,Demo Electrical Technician,electrician.demo@example.invalid,staff,Electrical Maintenance,,SYNTHETIC_DEMO
+USR_007,Demo Plumbing Technician,plumbing.demo@example.invalid,staff,Plumbing & Utilities,,SYNTHETIC_DEMO
+USR_008,Demo Network Technician,network.demo@example.invalid,staff,Campus Network & Wi-Fi,,SYNTHETIC_DEMO

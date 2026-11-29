@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: campus-agentic-rag
+    runtime: node
+    rootDir: .
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: NODE_ENV=production npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.1
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_EMBEDDING_MODEL
+        value: gemini-embedding-001
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DATABASE
+        value: campus_rag
+      - key: QDRANT_API_KEY
+        sync: false
+      - key: QDRANT_URL
+        value: https://653b2fef-3ac2-41d0-b015-7604aef4c0cd.eu-central-1-0.aws.cloud.qdrant.io
+      - key: QDRANT_COLLECTION
+        value: campus_knowledge
+      - key: QDRANT_ACTIVE_TICKETS_COLLECTION
+        value: active_tickets_index
+      - key: RAG_MIN_RELEVANCE
+        value: '0.78'
+      - key: ADMIN_SECRET_KEY
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: LANGCHAIN_TRACING_V2
+        value: 'true'
+      - key: LANGCHAIN_API_KEY
+        sync: false
+      - key: LANGCHAIN_PROJECT
+        value: campus-agentic-rag

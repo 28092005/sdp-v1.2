@@ -1,0 +1,6 @@
+staff_id,user_id,full_name,category,specialization,assigned_locations,is_available,contact_number,provenance
+STAFF_001,USR_005,Demo AV/IT Technician,Classroom Equipment,Projectors Smartboards Audio,FF_MB104;FF_MB105;FF_MB106;FF_MB107;SF_MB205;SF_MB206,true,,SYNTHETIC_DEMO
+STAFF_002,USR_006,Demo Electrical Technician,Electrical,Switchboards Power Backup Wiring,GATE_MAIN;GF_CENTRAL_PASSAGE;FF_MB106;SF_STEP_HALL,true,,SYNTHETIC_DEMO
+STAFF_003,USR_007,Demo Plumbing Technician,Plumbing & Sanitation,Water Coolers Washrooms Drainage,FAC_WATER_GATE;FAC_CANTEEN;GF_BOYS_TOILET;FF_BOYS_TOILET;SF_BOYS_TOILET,true,,SYNTHETIC_DEMO
+STAFF_004,USR_008,Demo Network Technician,IT & Network,Wi-Fi Access Points Switches LAN,FF_LAB_1;FF_LAB_2;FF_LAB_3;SF_NETWORK_MGMT;SF_CISHA_LAB,true,,SYNTHETIC_DEMO
+STAFF_005,USR_005,Demo Reprographics Technician,Reprographics,Printers Xerox Copiers,FAC_XEROX;FAC_STORE,true,,SYNTHETIC_DEMO

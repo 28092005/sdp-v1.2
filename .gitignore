@@ -1,0 +1,19 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.tmp-test/
+
+# Local account and operational state; only static seed records are committed
+/data/db/*.json
+!/data/db/locations.json
+!/data/db/buildings.json
+!/data/db/floors.json
+!/data/db/campus_images.json
+!/data/db/staff.json
+!/data/db/assets.json
+!/data/db/maintenance_history.json

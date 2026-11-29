@@ -1,0 +1,89 @@
+[
+    {
+        "staff_id":  "STAFF_001",
+        "user_id":  "USR_005",
+        "full_name":  "Demo AV/IT Technician",
+        "category":  "Classroom Equipment",
+        "specialization":  "Projectors, Smartboards, Classroom AV",
+        "assigned_locations":  [
+                                   "FF_MB104",
+                                   "FF_MB105",
+                                   "FF_MB106",
+                                   "FF_MB107",
+                                   "SF_MB205",
+                                   "SF_MB206"
+                               ],
+        "is_available":  true,
+        "contact_number":  "",
+        "provenance":  "SYNTHETIC_DEMO",
+        "updatedAt":  "2026-11-26T17:59:30.480Z"
+    },
+    {
+        "staff_id":  "STAFF_002",
+        "user_id":  "USR_005",
+        "full_name":  "Demo Electrical Technician",
+        "category":  "Electrical",
+        "specialization":  "Switchboards, Transformers, Wiring, Breakers",
+        "assigned_locations":  [
+                                   "GATE_MAIN",
+                                   "GF_CENTRAL_PASSAGE",
+                                   "FF_MB106",
+                                   "SF_STEP_HALL"
+                               ],
+        "is_available":  true,
+        "contact_number":  "",
+        "provenance":  "SYNTHETIC_DEMO",
+        "updatedAt":  "2026-11-26T17:59:30.483Z"
+    },
+    {
+        "staff_id":  "STAFF_003",
+        "user_id":  "USR_005",
+        "full_name":  "Demo Plumbing Technician",
+        "category":  "Plumbing \u0026 Water",
+        "specialization":  "Water Coolers, RO Plants, Washrooms, Drainage",
+        "assigned_locations":  [
+                                   "FAC_WATER_GATE",
+                                   "FAC_CANTEEN",
+                                   "GF_BOYS_TOILET",
+                                   "FF_BOYS_TOILET",
+                                   "SF_BOYS_TOILET"
+                               ],
+        "is_available":  true,
+        "contact_number":  "",
+        "provenance":  "SYNTHETIC_DEMO",
+        "updatedAt":  "2026-11-26T17:59:30.485Z"
+    },
+    {
+        "staff_id":  "STAFF_004",
+        "user_id":  "USR_005",
+        "full_name":  "Demo Network Technician",
+        "category":  "IT \u0026 Network",
+        "specialization":  "Wi-Fi Access Points, Switches, PoE, LAN Cabling",
+        "assigned_locations":  [
+                                   "FF_LAB_1",
+                                   "FF_LAB_2",
+                                   "FF_LAB_3",
+                                   "SF_NETWORK_MGMT",
+                                   "SF_CISHA_LAB"
+                               ],
+        "is_available":  true,
+        "contact_number":  "",
+        "provenance":  "SYNTHETIC_DEMO",
+        "updatedAt":  "2026-11-26T17:59:30.488Z"
+    },
+    {
+        "staff_id":  "STAFF_005",
+        "user_id":  "USR_005",
+        "full_name":  "Demo Reprographics Technician",
+        "category":  "Reprographics",
+        "specialization":  "Photocopiers, Printers, Document Scanners",
+        "assigned_locations":  [
+                                   "FAC_XEROX",
+                                   "FAC_STORE"
+                               ],
+        "is_available":  true,
+        "contact_number":  "",
+        "provenance":  "SYNTHETIC_DEMO",
+        "updatedAt":  "2026-11-26T17:59:30.489Z"
+    }
+]
