@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Document } from '@langchain/core/documents';
-import { answerQuestion, createQuestionWorkflow, findVerifiedAdminQaMatch, MIN_RELEVANCE, normalizeQuestionText, splitKnowledgeText } from './agenticRag.js';
+import { answerQuestion, createQuestionWorkflow, findVerifiedAdminQaMatch, MIN_RELEVANCE, normalizeQuestionText, QdrantKnowledgeRetriever, splitKnowledgeText } from './agenticRag.js';
 import { runCampusGraph } from './campusGraph.js';
 import { db } from './db.js';
 
@@ -198,4 +198,17 @@ test('workflow defaults to ALL provenance and retrieves across all knowledge sou
   assert.equal(seenProvenance, 'ALL');
   assert.equal(res.grounded, true);
   assert.equal(res.citations[0]?.provenance, 'UPLOADED');
+});
+
+test('retriever directly resolves campus spatial locations and installed equipment by locationId', async () => {
+  await db.waitForReady();
+  const retriever = new QdrantKnowledgeRetriever('ALL');
+  const docs = await retriever._getRelevantDocuments(
+    "Explain the facilities, equipment, operating information, and related campus guidance for Boys' Toilet (Ground Floor) (GF_BOYS_TOILET)."
+  );
+  assert.ok(docs.length > 0);
+  const top = docs[0];
+  assert.ok(Number(top.metadata.score) >= MIN_RELEVANCE);
+  assert.match(top.pageContent, /GF_BOYS_TOILET/);
+  assert.match(top.pageContent, /Washbasin Taps, Flush Valves/);
 });

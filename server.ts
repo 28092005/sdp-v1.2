@@ -923,17 +923,20 @@ app.post('/api/locations', requireAuth, requireAdmin, async (req, res) => {
   const record = { ...parsed.data, campusId: parsed.data.campusId || 'MAIN', buildingId: parsed.data.buildingId || 'MB', floorId: parsed.data.floorId || 'GF', aliases: [], nearbyLocationIds: [], connectedLocationIds: [], description: parsed.data.description || '', status: parsed.data.status || 'verified', source: 'ADMIN', isVerified: true, createdAt: now, updatedAt: now } as any;
   db.insertOne('locations', record);
   await db.flushCollection('locations');
+  ragPipeline.indexAllDocuments();
   res.status(201).json({ location: record });
 });
 app.put('/api/locations/:locationId', requireAuth, requireAdmin, async (req, res) => {
   const updated = db.updateOne('locations', 'locationId', req.params.locationId, req.body);
   if (!updated) return res.status(404).json({ error: 'Location not found.' });
   await db.flushCollection('locations');
+  ragPipeline.indexAllDocuments();
   res.json({ location: updated });
 });
 app.delete('/api/locations/:locationId', requireAuth, requireAdmin, async (req, res) => {
   if (!db.deleteOne('locations', 'locationId', req.params.locationId)) return res.status(404).json({ error: 'Location not found.' });
   await db.flushCollection('locations');
+  ragPipeline.indexAllDocuments();
   res.json({ success: true });
 });
 
@@ -1058,6 +1061,7 @@ app.post('/api/tickets/:ticketId/follow', requireAuth, requireNotPendingStaff, a
 // -------------------------------------------------------------
 async function startServer() {
   await db.waitForReady();
+  ragPipeline.indexAllDocuments();
   if (process.env.NODE_ENV !== 'production') ensureDemoAccounts();
   seedInitialAdmin();
 

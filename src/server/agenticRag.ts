@@ -8,8 +8,10 @@ import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import { MongoClient, type Db } from "mongodb";
 import { z } from "zod";
-import { db, type KnowledgeQaRecord } from "./db.js";
+import { db, type KnowledgeQaRecord, type LocationRecord } from "./db.js";
 import { ragPipeline } from "./rag.js";
+import { resolveLocationFromText } from "./nlp.js";
+import { getDefaultDevicesForLocation } from "./venueInventory.js";
 
 // ---------------------------------------------------------------------------
 // LangSmith tracing — optional. The app runs normally when not configured.
@@ -722,6 +724,77 @@ export class QdrantKnowledgeRetriever extends BaseRetriever {
       }
     }
 
+    await db.waitForReady();
+
+    // Direct Campus Spatial Directory & Venue Equipment lookup (covers exact locationId, name, or alias)
+    const locationDocs: Document[] = [];
+    const allLocations = db.getCollection<LocationRecord>("locations");
+    if (allLocations.length > 0) {
+      const upperQuery = query.toUpperCase();
+      const matchedLocs: LocationRecord[] = [];
+      for (const loc of allLocations) {
+        if (upperQuery.includes(loc.locationId.toUpperCase())) {
+          matchedLocs.push(loc);
+        }
+      }
+      if (matchedLocs.length === 0) {
+        const resolved = resolveLocationFromText(query);
+        if (resolved.matchedLocation) matchedLocs.push(resolved.matchedLocation);
+        else if (resolved.candidates.length > 0) matchedLocs.push(...resolved.candidates.slice(0, 2));
+      }
+
+      for (const loc of matchedLocs) {
+        const locProvenance: Provenance = loc.source === "OFFICIAL_KLE" ? "OFFICIAL_KLE" : "SYNTHETIC_DEMO";
+        if (effectiveFilterProvenance && effectiveFilterProvenance !== locProvenance) continue;
+
+        const devices = Array.isArray(loc.devices) && loc.devices.length > 0
+          ? loc.devices
+          : getDefaultDevicesForLocation(loc);
+        const devicesBlock = devices.length > 0
+          ? devices.map(d =>
+              `- ${d.label} (Qty: ${d.quantity}, Category: ${d.category}, Status: ${d.status}${d.model ? `, Model: ${d.model}` : ""}${d.assetId ? `, Asset ID: ${d.assetId}` : ""})`
+            ).join("\n")
+          : "No specific installed equipment registered.";
+
+        const nearbyNames = (loc.nearbyLocationIds || []).map(id => {
+          const n = allLocations.find(item => item.locationId === id);
+          return n ? `${n.displayName} (${id})` : id;
+        });
+        const connectedNames = (loc.connectedLocationIds || []).map(id => {
+          const n = allLocations.find(item => item.locationId === id);
+          return n ? `${n.displayName} (${id})` : id;
+        });
+
+        const pageContent = [
+          `Campus Location: ${loc.displayName} (${loc.locationId})`,
+          loc.officialName ? `Official Name: ${loc.officialName}` : "",
+          `Campus: KLE Technological University, Dr. M. S. Sheshgiri Campus, Belagavi`,
+          `Building: ${loc.buildingId} | Floor: ${loc.floorId} | Type: ${loc.locationType}`,
+          `Department / Wing: ${loc.department || "General Campus Facilities"}`,
+          `Aliases: ${loc.aliases?.length ? loc.aliases.join(", ") : "None"}`,
+          `Description: ${loc.description || "Verified campus facility."}`,
+          `Navigation & Access: ${loc.navigationInstructions || "Follow building floor signage and directional boards."}`,
+          `Nearby Locations: ${nearbyNames.length ? nearbyNames.join("; ") : "None listed"}`,
+          `Connected Access Points: ${connectedNames.length ? connectedNames.join("; ") : "None listed"}`,
+          `Directory Verification Status: ${loc.isVerified ? "Verified Official" : "Provisional"} (${loc.status})`,
+          loc.notes ? `Additional Notes: ${loc.notes}` : "",
+          `Installed Facilities & Equipment (${devices.length} entries):\n${devicesBlock}`
+        ].filter(Boolean).join("\n");
+
+        locationDocs.push(new Document({
+          pageContent,
+          metadata: {
+            title: `${loc.displayName} (${loc.locationId}) — Campus Directory & Equipment`,
+            sourceUrl: `https://www.kletech.ac.in/belagavi/directory/${loc.locationId}`,
+            source: loc.locationId,
+            provenance: locProvenance,
+            documentId: `LOC_${loc.locationId}`,
+            score: 0.97
+          }
+        }));
+      }
+    }
+
     // Merge bundled official Markdown, synthetic SOPs, and MongoDB campus location guides
     const bundledMatches = ragPipeline.search(query, {
       ...(effectiveFilterProvenance === "OFFICIAL_KLE" || effectiveFilterProvenance === "SYNTHETIC_DEMO"
@@ -729,7 +802,9 @@ export class QdrantKnowledgeRetriever extends BaseRetriever {
         : {}),
       topK: 6
     });
-    const seenKeys = new Set(qdrantDocs.map(d => `${metadataString(d.metadata.title).toLowerCase()}::${d.pageContent.slice(0, 80).toLowerCase()}`));
+    const seenKeys = new Set(
+      [...locationDocs, ...qdrantDocs].map(d => `${metadataString(d.metadata.title).toLowerCase()}::${d.pageContent.slice(0, 80).toLowerCase()}`)
+    );
     const bundledDocs: Document[] = [];
     for (const hit of bundledMatches) {
       const key = `${hit.chunk.title.toLowerCase()}::${hit.chunk.text.slice(0, 80).toLowerCase()}`;
@@ -750,7 +825,7 @@ export class QdrantKnowledgeRetriever extends BaseRetriever {
       }));
     }
 
-    return [...qdrantDocs, ...bundledDocs]
+    return [...locationDocs, ...qdrantDocs, ...bundledDocs]
       .sort((a, b) => Number(b.metadata.score || 0) - Number(a.metadata.score || 0))
       .slice(0, 10);
   }

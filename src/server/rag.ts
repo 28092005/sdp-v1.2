@@ -38,6 +38,7 @@ class RAGPipeline {
   private chunks: KnowledgeChunk[] = [];
   private aiClient: GoogleGenAI | null = null;
   private isIndexed = false;
+  private locationChunkCount = 0;
 
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -79,35 +80,46 @@ class RAGPipeline {
 
     // 3. Generate location-aware RAG documents from DB location registry
     const locations = db.getCollection<LocationRecord>('locations');
+    let locCount = 0;
     for (const loc of locations) {
+      const devicesText = Array.isArray(loc.devices) && loc.devices.length > 0
+        ? loc.devices.map(d =>
+            `- ${d.label} (Qty: ${d.quantity}, Category: ${d.category}, Status: ${d.status}${d.model ? `, Model: ${d.model}` : ''}${d.assetId ? `, Asset ID: ${d.assetId}` : ''})`
+          ).join('\n')
+        : 'No specific installed devices registered.';
+
       const locContent = `Title: ${loc.displayName} — KLE Belagavi
 Location ID: ${loc.locationId}
 Campus: KLE Technological University, Belagavi
 Building: ${loc.buildingId}
 Floor: ${loc.floorId}
-Aliases: ${loc.aliases.join(', ')}
+Aliases: ${loc.aliases.join(', ') || 'None'}
 Location Type: ${loc.locationType}
 Department: ${loc.department || 'General'}
 Description: ${loc.description}
 Nearby Locations: ${loc.nearbyLocationIds.join(', ') || 'None listed'}
 Connected Locations: ${loc.connectedLocationIds.join(', ') || 'None listed'}
 Navigation Instructions: ${loc.navigationInstructions || 'Follow floor signage'}
-Verification Status: ${loc.isVerified ? 'Verified Official' : 'Provisional'}
-Notes: ${loc.notes || 'None'}`;
+Verification Status: ${loc.isVerified ? 'Verified Official' : 'Provisional'} (${loc.status})
+Notes: ${loc.notes || 'None'}
+Installed Equipment & Facilities:
+${devicesText}`;
 
       this.chunkAndAddDocument(
         `LOC_${loc.locationId}`,
-        `${loc.displayName} Location Guide`,
+        `${loc.displayName} (${loc.locationId}) Location Guide`,
         'Campus Spatial Directory',
         `https://www.kletech.ac.in/belagavi/directory/${loc.locationId}`,
         loc.source === 'OFFICIAL_KLE' ? 'OFFICIAL_KLE' : 'SYNTHETIC_DEMO',
         locContent,
         loc.locationId
       );
+      locCount += 1;
     }
 
+    this.locationChunkCount = locCount;
     this.isIndexed = true;
-    console.log(`[RAG] Indexed ${this.chunks.length} knowledge chunks across official and synthetic domains.`);
+    console.log(`[RAG] Indexed ${this.chunks.length} knowledge chunks across official, synthetic, and ${locCount} location guides.`);
   }
 
   private mapDocToUrl(docId: string): string {
@@ -209,7 +221,10 @@ Notes: ${loc.notes || 'None'}`;
       topK?: number;
     }
   ): RetrievalResult[] {
-    if (!this.isIndexed) this.indexAllDocuments();
+    const currentLocationsCount = db.getCollection<LocationRecord>('locations').length;
+    if (!this.isIndexed || (this.locationChunkCount === 0 && currentLocationsCount > 0)) {
+      this.indexAllDocuments();
+    }
 
     const topK = options?.topK || 4;
     const normTokens = query.toLowerCase().replace(/[^a-z0-9]/g, ' ').split(/\s+/).filter(w => w.length > 2);
