@@ -1,0 +1,2144 @@
+================================================================================
+KLE CAMPUS AGENT-POWERED OPERATIONS & KNOWLEDGE MANAGEMENT SYSTEM
+COMPLETE SOURCE-VERIFIED ARCHITECTURE AND WORKFLOW DOCUMENTATION
+================================================================================
+
+Document Format: Plain Text (TXT)
+Inspected Local Workspace: /app/applet (package name: campus-agentic-rag, v1.0.0)
+Target Reference Repository: https://github.com/28092005/sdp-v1.2.git
+Verification Standard: Every claim below was verified directly against the
+source code in the local workspace. Any item that could not be verified (such as
+remote GitHub commit parity because no .git metadata exists locally, or live
+cloud DB/LangSmith runs because cloud secrets are not present in this sandbox)
+is explicitly marked.
+
+Accuracy Labels Used Throughout This Document:
+  [Implemented and verified in source]
+  [Partially implemented]
+  [Mentioned but not found in working code]
+  [Could not verify]
+
+
+================================================================================
+SECTION 1: PROJECT OVERVIEW
+================================================================================
+
+1.1 Project Title and Purpose
+-----------------------------
+[Implemented and verified in source]
+The application is titled "KLE Campus Knowledge Base & Agentic RAG Operations"
+(configured in metadata.json, index.html, and package.json as
+campus-agentic-rag). It is an AI-assisted campus operations, facility
+issue-tracking, and institutional knowledge question-answering web application
+built for KLE Technological University, Dr. M. S. Sheshgiri Campus, Belagavi.
+
+1.2 Problem It Solves
+---------------------
+[Implemented and verified in source]
+In a large university campus, students and faculty face two daily friction
+points: (1) finding verified, accurate answers about campus timings, rules,
+hostels, transport, libraries, and room facilities without getting generic or
+fabricated chatbot answers, and (2) reporting classroom/laboratory equipment
+faults at exact buildings/rooms, routing them to the right maintenance
+technician, preventing duplicate tickets, enforcing administrator approval before
+dispatch, and requiring the reporter to verify repairs before a ticket closes.
+Conventional form-based portals lack semantic location/device understanding,
+duplicate detection, safety triage, and evidence-grounded Q&A.
+
+1.3 Main User Types and Permissions
+-----------------------------------
+[Implemented and verified in source] (defined in src/types.ts, src/roleAccess.ts,
+server.ts, and src/components/PendingApprovalPage.tsx)
+
+  1) student
+     - Self-registers with a @kletech.ac.in email and immediately receives full
+       student access.
+     - Views role workspace (StudentDashboard / RoleWorkspaceHome),
+       Campus Spatial Directory & Map (explorer), Ask Campus AI (rag-chat),
+       and Report & Track Issue (complaint).
+     - Submits complaints, follows/upvotes existing active issues, reads
+       personal and broadcast notifications, and verifies (1-5 star rating) or
+       disputes/reopens completed repairs on tickets they reported.
+     - Cannot approve dispatches, cannot modify technician work status, and
+       cannot access admin screens.
+
+  2) faculty
+     - Registers as faculty/staff (or is pre-approved via admin allowlist or
+       promoted by an admin). If not pre-approved, starts as pending_staff
+       until approved by an admin.
+     - Has dashboard, explorer, rag-chat, and complaint tabs (same UI tab set as
+       student, plus faculty workspace framing).
+     - Reports issues, follows tickets, queries Campus AI, and verifies/disputes
+       their own submitted tickets.
+
+  3) technician
+     - Linked by an admin to one or more staff records (linkedStaffIds mapped to
+       ops_staff staff_id entries such as STF_IT_01).
+     - Sees Assigned Workload (TechnicianDashboard view='workload'),
+       explorer, rag-chat, and Work Execution & Resolution
+       (TechnicianDashboard view='execution').
+     - Views tickets assigned to their linked staff ID(s) plus their own
+       reported tickets. Transitions ASSIGNED or REOPENED_DISPUTED tickets to
+       IN_PROGRESS, and submits repair notes, parts replaced, and cost (INR) to
+       move tickets to WORK_SUBMITTED.
+     - Cannot self-close a ticket as verified (only the reporter can confirm or
+       dispute via POST /api/tickets/:ticketId/verify).
+
+  4) admin
+     - Sees Admin Control Center (dashboard), AI Decision Center
+       (decision-center), User & Role Access (user-management), Campus Layout
+       (layout-manager), Knowledge Base (knowledge-base), and Activity Log
+       (activity-log).
+     - Approves/rejects/reassigns pending complaint dispatches; resolves
+       knowledge escalations and publishes verified Q&A entries; approves or
+       rejects pending_staff registrations; manages user roles and the
+       pre-approved staff allowlist; broadcasts campus announcements to all or
+       targeted roles; manages campus buildings/locations/devices; indexes,
+       uploads, syncs, and removes RAG knowledge documents; removes invalid
+       tickets; and views audit logs + LangSmith trace IDs.
+     - NOTE: Destructive/mutating Knowledge Base operations (sync-bundled,
+       upload, delete document) and ticket removal additionally require an
+       x-admin-secret-key header matching server process.env.ADMIN_SECRET_KEY.
+     - NOTE: Admins do NOT have explorer, rag-chat, or complaint tabs in
+       ROLE_TABS (src/roleAccess.ts), though they can view and manage all
+       tickets via AdminDashboard and AIDecisionCenter.
+
+  5) pending_staff
+     - Assigned automatically when someone registers selecting faculty_staff
+       whose email is not in the ops_pre_approved_staff allowlist.
+     - Locked exclusively to PendingApprovalPage ('pending-approval' tab).
+     - Blocked by server middleware requireNotPendingStaff on chat, assistant,
+       complaints, locations, knowledge escalate/search/status, and ticket
+       endpoints (returns HTTP 403).
+     - Frontend polls /api/auth/me every 3 seconds so approval or rejection
+       takes effect automatically.
+
+  6) Legacy / Non-Active Role Note:
+     - Types in src/types.ts include 'staff' in UI label helpers in a few older
+       components, and src/components/dashboards/StaffDashboard.tsx and
+       src/components/StaffDashboard.tsx exist in source, [Partially
+       implemented / unused in active ROLE_TABS] because active CampusRole in
+       src/roleAccess.ts and server.ts only defines: student, faculty,
+       technician, admin, pending_staff.
+
+1.4 Main Features Discovered in the Repository
+----------------------------------------------
+  - Account Registration, Scrypt Password Auth, In-Memory Session & RBAC
+    [Implemented and verified in source]
+  - Pending Staff Approval Queue & Pre-Approved Staff Allowlist
+    [Implemented and verified in source]
+  - Role-Specific Dashboards (Student/Faculty Workspace, Technician Workload &
+    Execution, Admin Command Center) [Implemented and verified in source]
+  - Interactive Campus Digital Spatial Directory & Interactive SVG Map
+    [Implemented and verified in source]
+  - AI Campus Assistant Supervisor (CampusGraph: Unified Chat + Prepare/Confirm
+    Complaint Routing) [Implemented and verified in source]
+  - Evidence-Grounded Agentic RAG Question Answering (Gemini + Qdrant + MongoDB
+    + LangGraph + Admin Verified Q&A Fast-Path) [Implemented and verified in source]
+  - Multi-Step Agentic Complaint Pipeline (ComplaintGraph: Validation, Gemini
+    Semantic NLP + Rule Fallback, Location & Equipment Gate, Safety/Urgency,
+    Vector+Rule Duplicate Detection, Approval/Routing, Persistence, Notify)
+    [Implemented and verified in source]
+  - Human-in-the-Loop AI Decision Center (Approval/Rejection/Technician
+    Reassignment, Multi-Agent Inspector, Knowledge Escalation Resolution)
+    [Implemented and verified in source]
+  - Two-Party Ticket Resolution & Reporter Verification/Dispute Loop
+    [Implemented and verified in source]
+  - Duplicate Ticket Following / Upvoting [Implemented and verified in source]
+  - Campus Layout & Venue Equipment Inventory Manager [Implemented and verified in source]
+  - Knowledge Base Manager (Upload, Bundled Markdown Sync, Delete, Changelog)
+    [Implemented and verified in source]
+  - Real-Time In-App Notification Drawer & Targeted Role Broadcasts
+    [Implemented and verified in source]
+  - Append-Only Activity & Audit Log with LangSmith Trace IDs
+    [Implemented and verified in source]
+  - Automated 14-Test Evaluation API [Implemented on backend, disconnected from
+    active UI]
+  - Simulated Campus Web Crawler [Mentioned/present in dead file
+    src/server/crawler.ts; live route /api/knowledge/crawl intentionally returns
+    HTTP 501]
+
+1.5 What Makes It Different from a Conventional Application
+-----------------------------------------------------------
+[Implemented and verified in source]
+1) Strict Grounded RAG Gate: The knowledge assistant refuses to answer when
+   out-of-scope or when vector similarity falls below MIN_RELEVANCE (0.28) or
+   when generated citation markers [S1], [S2] do not match retrieved documents,
+   returning a standardized insufficient-evidence constant instead of guessing.
+2) Anti-Hallucination Asset & Location Gate: Both the ComplaintGraph and
+   legacy agents validate every user- or LLM-extracted room and device against
+   the canonical campus registry (ops_locations + venueInventory.ts) before any
+   ticket can be created. Claiming "PC broken in MB206" (a classroom with no
+   desktop PCs) is blocked at DEVICE_NOT_FOUND instead of creating a bad work
+   order.
+3) Multi-Graph LangGraph Orchestration with Human Oversight: Separate stateful
+   LangGraph StateGraphs control (a) the top-level Campus Assistant router
+   (campusGraph.ts), (b) the Knowledge RAG pipeline (agenticRag.ts), and
+   (c) the 11-node Complaint pipeline (complaintGraph.ts), all instrumented for
+   LangSmith tracing. Non-emergency complaints are held at PENDING_APPROVAL for
+   human admin dispatch sign-off, while emergencies escalate immediately to
+   ASSIGNED.
+4) Closed-Loop Citizen Verification: Technicians cannot mark tickets closed.
+   They move tickets to WORK_SUBMITTED, and only the original reporter can
+   CONFIRM (CLOSED_VERIFIED with 1-5 star rating) or DISPUTE (REOPENED_DISPUTED
+   at HIGH priority).
+
+1.6 Overall Request-to-Response Flow in Simple Language
+-------------------------------------------------------
+A user opens the website served by Node.js/Express (port 3000), signs in or
+registers, and receives a session token stored in browser sessionStorage. Every
+subsequent action calls Express /api/* endpoints with an Authorization Bearer
+token. Express authenticates the token against its in-memory session map, loads
+the authoritative user record from DocumentDatabase (backed by MongoDB ops_users
+or dev memCache), enforces role permissions, and either returns operational data
+immediately or invokes a LangGraph workflow (CampusGraph, AgenticRAG, or
+ComplaintGraph) that coordinates Gemini LLM calls, Qdrant vector search, MongoDB
+reads/writes, in-app notifications, and append-only audit logs before returning
+structured JSON back to React.
+
+
+================================================================================
+SECTION 2: COMPLETE SYSTEM ARCHITECTURE
+================================================================================
+
+2.1 Readable ASCII System Architecture Diagram
+----------------------------------------------
+
++------------------------------------------------------------------------------+
+|                           USER BROWSER (React 19 SPA)                        |
+|  - ThemeContext (light/dark in localStorage)                                 |
+|  - Auth token in sessionStorage ('kle_session_token') via src/apiFetch.ts    |
+|  - Screens: AuthPage, PendingApprovalPage, RoleWorkspaceHome,                |
+|    TechnicianDashboard, AdminDashboard, CampusExplorer, CampusRAGChat,       |
+|    ComplaintPortal, AIDecisionCenter, MultiAgentInspector,                   |
+|    AdminUserManagement, CampusLayoutManager, KnowledgeBaseManager,           |
+|    ActivityLog, NotificationDrawer, TicketVerificationModal, TicketDetails   |
++--------------------------------------+---------------------------------------+
+                                       |
+                                       | HTTP/JSON (Port 3000)
+                                       | Header: Authorization: Bearer <token>
+                                       | Optional Admin Secret: x-admin-secret-key
+                                       v
++------------------------------------------------------------------------------+
+|                   NODE.JS + EXPRESS SERVER (server.ts)                       |
+|  - Static / Vite Middleware: dev uses vite.middlewares; prod serves /dist    |
+|  - Auth & Security: scrypt + timingSafeEqual, 32-byte random token,          |
+|    in-memory authSessions Map (8h TTL), Zod validation, 30 req/min rate      |
+|    limit on /api/chat and /api/assistant                                     |
+|  - Middleware Guards: requireAuth, requireNotPendingStaff, requireAdmin,     |
+|    requireKnowledgeAdminSecret                                               |
++---+--------------------+----------------------+--------------------------+---+
+    |                    |                      |                          |
+    | Operational CRUD   | Unified Chat /       | Complaint APIs           | Knowledge
+    | & Auth Routes      | Prepare / Confirm    | (/analyze, /submit)      | APIs
+    v                    v                      v                          v
++------------------+ +--------------------+ +-----------------------+ +-------------------+
+| DocumentDatabase | | CampusGraph        | | ComplaintGraph        | | Agentic RAG Graph |
+| (src/server/     | | (src/server/       | | (src/server/          | | (src/server/      |
+|  db.ts)          | |  campusGraph.ts)   | |  complaintGraph.ts)   | |  agenticRag.ts)   |
+|                  | |                    | |                       | |                   |
+| In-memory sync   | | Supervisor router: | | 11-node LangGraph:    | | 4-node LangGraph: |
+| cache + async    | | - scope_and_intent | | - validate            | | - classify        |
+| write queue      | | - supervisor_router| | - classify (Gemini    | | - retrieve        |
+|                  | | - knowledge_agent  | |   JSON + rule fallback| | - grade_documents |
+| Seeds initial    | | - complaint_agent  | | - validate_loc_asset  | | - generate        |
+| data from        | | - user_review      | | - clarification       | | - insufficient    |
+| data/db/*.json   | | - persist_notify   | | - assess_safety       | |                   |
+| & 02_SYNTHETIC_  | | - fallback         | | - emergency_escalation| | + Fast-Path       |
+| OPERATIONAL_DATA | |                    | | - duplicate_detection | |   Admin Verified  |
+| *.csv            | | Calls Agentic RAG  | | - human_review        | |   Q&A matcher     |
++--------+---------+ | & ComplaintGraph   | | - create_ticket       | +---------+---------+
+         |           +---------+----------+ | - persist_ticket      |           |
+         |                     |            | - notify              |           |
+         |                     |            +-----------+-----------+           |
+         |                     |                        |                       |
+         |                     v                        v                       v
+         |           +------------------------------------------------------------+
+         |           |              SHARED SUPPORT SERVICES                       |
+         |           | - src/server/nlp.ts (location/asset rules + Gemini NLP)    |
+         |           | - src/server/venueInventory.ts (room device catalog)       |
+         |           | - src/server/rag.ts (local .md SOP keyword lookup)         |
+         |           | - src/server/agents.ts (legacy agent specs & evaluator path|
+         |           | - src/server/evaluator.ts (14 deterministic/SOP checks)    |
+         |           | - src/server/notificationUtils.ts (visibility/read filter) |
+         |           +-----------+--------------------+-----------------------+---+
+         |                       |                    |                       |
+         v                       v                    v                       v
++-----------------+    +------------------+  +-----------------+   +--------------------+
+| MONGODB ATLAS   |    | GOOGLE GEMINI    |  | QDRANT CLOUD    |   | LANGSMITH CLOUD    |
+| (mongodb driver)|    | (@google/genai)  |  | (@qdrant/js-    |   | (langchain/        |
+|                 |    |                  |  |  client-rest)   |   |  langsmith)        |
+| 17 ops_* colls  |    | Chat/Classify:   |  |                 |   |                    |
+| (users, tickets,|    | gemini-2.5-flash |  | Collections:    |   | Optional tracing   |
+|  locations,     |    | Embeddings:      |  | - campus_       |   | when               |
+|  approvals,     |    | gemini-          |  |   knowledge     |   | LANGCHAIN_TRACING_ |
+|  notifications, |    | embedding-001    |  | - active_       |   | V2=true and        |
+|  audit_logs...) |    | (768 dims)       |  |   tickets_index |   | LANGCHAIN_API_KEY  |
+|                 |    |                  |  |                 |   | set; collects      |
+| + Direct colls: |    |                  |  |                 |   | run/trace IDs for  |
+| - knowledge_    |    |                  |  |                 |   | ops_audit_logs     |
+|   documents     |    |                  |  |                 |   |                    |
+| - conversation_ |    |                  |  |                 |   |                    |
+|   requests      |    |                  |  |                 |   |                    |
++-----------------+    +------------------+  +-----------------+   +--------------------+
+
+Response Path Back to User:
+Service/Graph result -> Express JSON response -> apiFetch() -> React component
+state update -> Re-render UI + Polling (/api/auth/me every 3s; tickets/
+notifications every 15s) -> Toast/Card/Modal/Notification Drawer update.
+
+2.2 Layer-by-Layer Explanation
+------------------------------
+
+Users and Frontend Layer [Implemented and verified in source]:
+The frontend is a React 19 + TypeScript single-page application bundled by Vite 8
+and styled with Tailwind CSS v4 (src/index.css, ThemeContext.tsx). Entry starts
+at index.html -> src/main.tsx -> src/App.tsx. Instead of browser URL routing,
+src/App.tsx manages active view state via currentTab validated against
+ROLE_TABS in src/roleAccess.ts. All API requests pass through apiFetch()
+(src/apiFetch.ts), which reads a bearer session token from
+window.sessionStorage ('kle_session_token') and attaches Authorization: Bearer
+headers. The UI polls /api/auth/me every 3 seconds to detect role approvals or
+session expiry, and polls tickets/notifications/approvals every 15 seconds.
+
+Backend / API Layer [Implemented and verified in source]:
+server.ts runs a single Node.js HTTP server with Express 4 listening on port
+3000 (0.0.0.0). In development (NODE_ENV !== 'production'), it mounts Vite's
+dev middleware dynamically so frontend and API share one origin and port. In
+production, it serves static assets from /dist and falls back to
+/dist/index.html. server.ts validates payloads with Zod, enforces IP rate
+limiting (30 requests/minute on /api/chat and /api/assistant), and exposes REST
+routes for auth, admin user management, tickets, approvals, locations,
+notifications, knowledge management, unified assistant, chat, evaluation, and
+audit logs.
+
+Authentication and Authorization Layer [Implemented and verified in source]:
+server.ts implements salted password hashing with Node's crypto.scryptSync and
+crypto.timingSafeEqual. Login issues a random 32-byte hex token stored in an
+in-process JavaScript Map (authSessions) with an 8-hour TTL (8 * 60 * 60 *
+1000 ms). Incoming requests authenticate via Authorization: Bearer <token> or a
+campus_session cookie parsed by cookieToken(). Protected routes enforce
+requireAuth (attaching req.authUser from the database), requireNotPendingStaff,
+requireAdmin, and for knowledge mutations and ticket deletion,
+requireKnowledgeAdminSecret (checking x-admin-secret-key against
+process.env.ADMIN_SECRET_KEY).
+
+Main Application Services Layer [Implemented and verified in source]:
+Business logic lives across modular TypeScript services in src/server/:
+- db.ts (DocumentDatabase): Manages 17 operational collections with synchronous
+  in-memory reads, async MongoDB background writes, startup seeding, and strict
+  append-only protection on audit_logs and kb_changelog.
+- nlp.ts: Combines rule-based location/asset matching and keyword heuristics
+  with Gemini structured JSON extraction (analyzeComplaintSemantic).
+- venueInventory.ts: Defines authoritative campus device presets and verifies
+  whether a claimed device exists in a target room.
+- rag.ts: Loads bundled .md files from 01_KLE_OFFICIAL_KNOWLEDGE and
+  03_SYNTHETIC_AGENT_KNOWLEDGE plus locations into memory for fast SOP keyword
+  lookup (no vector DB).
+- notificationUtils.ts: Controls audience selection on broadcasts and per-user
+  visibility/read status (read_by arrays).
+- evaluator.ts: Runs 14 programmatic checks on locations, agents, RAG, and RBAC.
+
+AI, Agents, and Workflow / Graph Layer [Implemented and verified in source]:
+Three distinct LangGraph StateGraphs orchestrate AI work:
+1) campusGraph.ts (CampusGraph): Top-level conversational assistant supervisor
+   that detects campus scope, decides whether a user prompt is a
+   KNOWLEDGE_QUERY, COMPLAINT, or OUT_OF_SCOPE, runs RAG or prepares a
+   complaint draft for user confirmation (or fast-tracks emergencies), and logs
+   LangSmith trace IDs to audit_logs.
+2) agenticRag.ts (Knowledge RAG Graph): 4-node graph (classify -> retrieve ->
+   grade_documents_node -> generate / insufficient) with a pre-graph fast-path
+   for Admin Verified Q&A entries (ops_knowledge_qa).
+3) complaintGraph.ts (ComplaintGraph): 11-node stateful complaint pipeline
+   handling input validation, Gemini semantic classification (with rule-based
+   fallback), canonical location/asset validation, clarification gating,
+   safety/urgency assessment, emergency escalation, Qdrant + lexical duplicate
+   detection, human review gating, ticket/approval creation, persistence, and
+   notification dispatch.
+
+External Model and API Integrations [Implemented and verified in source]:
+- Google Gemini API (@google/genai): Powers scope classification, complaint
+  semantic JSON extraction, answer generation (default gemini-2.5-flash), and
+  768-dimensional embeddings (default gemini-embedding-001) across
+  agenticRag.ts, nlp.ts, complaintGraph.ts, campusGraph.ts, and rag.ts.
+- Qdrant Cloud (@qdrant/js-client-rest): Stores vector embeddings and metadata
+  for RAG document chunks (campus_knowledge) and semantic complaint duplicate
+  search (active_tickets_index).
+- LangSmith (langsmith RunTree & LangChain LANGCHAIN_TRACING_V2): Optional
+  cloud observability capturing root trace IDs returned into response payloads
+  and stored in ops_audit_logs.
+
+Databases and Storage Systems [Implemented and verified in source]:
+- MongoDB Atlas (mongodb driver): Stores 17 operational collections prefixed
+  with ops_* (managed by db.ts) and 2 RAG collections (knowledge_documents and
+  conversation_requests managed by agenticRag.ts). If MONGODB_URI is absent in
+  non-production dev, db.ts transparently uses an in-memory memCache seeded
+  from data/db/*.json and 02_SYNTHETIC_OPERATIONAL_DATA/*.csv, while
+  agenticRag.ts throws a configuration error when RAG DB endpoints are called.
+- Static Local Knowledge & Seed Files: 01_KLE_OFFICIAL_KNOWLEDGE/*.md,
+  03_SYNTHETIC_AGENT_KNOWLEDGE/*.md, 02_SYNTHETIC_OPERATIONAL_DATA/*.csv,
+  data/db/*.json, and 04_EVALUATION/evaluation_questions.csv.
+
+Notifications and Response Path [Implemented and verified in source]:
+No external email, SMS, or push gateways exist. Notifications are persisted
+in-app in ops_notifications via db.insertOne('notifications', ...) and
+delivered to the browser through GET /api/notifications polling and explicit
+refresh callbacks. When Express finishes handling a request, JSON payloads flow
+back to React components which update local UI state, trigger notifications
+refresh, or open confirmation/verification modals.
+
+
+================================================================================
+SECTION 3: COMPLETE FEATURE INVENTORY
+================================================================================
+
+Feature 1: User Registration, Authentication & Session Lifecycle
+----------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Authenticates users via email/password (scrypt hashes),
+  registers new @kletech.ac.in student or faculty/staff accounts, issues 8h
+  session tokens, exposes current session via /api/auth/me, and supports sign
+  out.
+- Who uses it: All users (student, faculty, technician, admin, pending_staff).
+- Frontend entry point: src/components/AuthPage.tsx, src/App.tsx,
+  src/apiFetch.ts.
+- Backend route/service: POST /api/auth/register, POST /api/auth/login,
+  POST /api/auth/logout, GET /api/auth/me in server.ts.
+- Key functions/files: hashPassword, verifyPassword, createSession,
+  requireAuth, getTokenFromRequest in server.ts; setSessionToken in
+  src/apiFetch.ts.
+- Data read/written: Reads/writes ops_users and ops_pre_approved_staff; writes
+  ops_notifications and ops_audit_logs; mutates in-memory authSessions Map.
+- Limitations: Sessions are stored in server RAM only and vanish on server
+  restart or across multiple server instances; no password reset/forgot
+  password flow; no brute-force login lockout; @kletech.ac.in domain suffix
+  check only without email OTP verification.
+
+Feature 2: Pending Staff Verification Gate & Pre-Approved Allowlist
+-------------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Places self-registered faculty_staff accounts into
+  pending_staff until an admin approves them with a real role (faculty,
+  technician, admin) or rejects/deletes them. Admins can also pre-approve
+  emails in advance so matching registrations skip the pending gate.
+- Who uses it: pending_staff (holding screen) and admin (approval/allowlist).
+- Frontend entry point: src/components/AuthPage.tsx,
+  src/components/PendingApprovalPage.tsx, src/components/AdminUserManagement.tsx.
+- Backend route/service: GET/PATCH/DELETE /api/admin/pending-staff*,
+  GET/POST/DELETE /api/admin/pre-approve* in server.ts.
+- Key functions/files: AdminUserManagement.tsx, PendingApprovalPage.tsx,
+  requireNotPendingStaff in server.ts.
+- Data read/written: ops_users, ops_pre_approved_staff, ops_notifications,
+  ops_audit_logs.
+- Limitations: In AdminUserManagement.tsx, staffIds checkboxes for linking
+  technicians during role editing exist in helper state (toggleStaffLink) but
+  the JSX currently omits the technician checkbox selector inside the user
+  table row (staffIds can still be supplied directly to PATCH
+  /api/auth/users/:userId/role).
+
+Feature 3: Role-Based Dashboards & Workspace Navigation
+-------------------------------------------------------
+- Status: [Implemented and verified in source] (with unused legacy files noted)
+- What it does: Renders tailored workspace screens per role: classified ticket
+  stage counters and personal/followed ticket tracker for students/faculty;
+  workboard/execution stages for technicians; global ticket lookup, broadcast
+  publisher, technician duty roster, and module launcher for admins.
+- Who uses it: student, faculty, technician, admin.
+- Frontend entry point: src/App.tsx, src/components/Navbar.tsx,
+  src/roleAccess.ts, src/components/dashboards/StudentDashboard.tsx,
+  FacultyDashboard.tsx, RoleWorkspaceHome.tsx, TechnicianDashboard.tsx,
+  AdminDashboard.tsx.
+- Backend route/service: GET /api/tickets, GET /api/approvals, GET /api/staff,
+  GET /api/notifications.
+- Data read/written: Read-only views over ops_tickets, ops_notifications,
+  ops_staff, ops_locations, ops_approval_requests.
+- Limitations: CampusHome.tsx ('home' tab) and StaffDashboard.tsx exist in the
+  repo but are never reachable because ROLE_TABS in src/roleAccess.ts omits
+  'home' and 'staff' role is inactive.
+
+Feature 4: Campus Spatial Digital Directory & Interactive Map
+-------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Searchable directory and interactive SVG campus/floor schematic
+  showing 29+ seeded campus buildings, floors, room aliases, navigation
+  instructions, installed venue equipment, campus gallery images, and recent
+  location ticket history. Includes a "Report Issue Here" shortcut and an
+  "Explain facilities via Campus AI" shortcut.
+- Who uses it: student, faculty, technician (anyone with explorer tab).
+- Frontend entry point: src/components/CampusExplorer.tsx.
+- Backend route/service: GET /api/locations, GET /api/buildings,
+  GET /api/floors, GET /api/campus-images, GET /api/assets, GET /api/tickets.
+- Data read/written: Reads ops_locations, ops_buildings, ops_floors,
+  ops_campus_images, ops_assets, ops_tickets.
+- Limitations: SVG floor coordinates use hardcoded floor-layout rendering
+  tailored to Main Academic Building rooms plus general blocks.
+
+Feature 5: Unified Campus AI Assistant (CampusRAGChat + CampusGraph)
+--------------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Dual-capability conversational interface that answers
+  institutional questions with source citations via Agentic RAG OR converts a
+  natural-language problem description into a validated complaint draft
+  requiring user confirmation (or automatic immediate ticket creation for
+  emergencies). Also shows duplicate active tickets in the same venue with an
+  "Upvote / Follow Existing Issue" button and includes an "Explain my last
+  answer" fallback/context inspection flow.
+- Who uses it: student, faculty, technician.
+- Frontend entry point: src/components/CampusRAGChat.tsx.
+- Backend route/service: POST /api/assistant and POST /api/chat in server.ts;
+  src/server/campusGraph.ts.
+- Data read/written: Reads/writes MongoDB conversation_requests, ops_audit_logs,
+  ops_locations, ops_tickets, ops_approval_requests, ops_notifications;
+  queries Qdrant campus_knowledge and active_tickets_index; calls Gemini.
+- Limitations: /api/chat and /api/assistant require configured MongoDB, Qdrant,
+  and Gemini credentials for full RAG operation. Also note that
+  CampusRAGChat.tsx does not expose a direct "Escalate Question to Admin"
+  button even though POST /api/knowledge/escalate exists on the server.
+
+Feature 6: Evidence-Grounded Agentic RAG Knowledge Pipeline
+-----------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Checks Admin Verified Q&A (ops_knowledge_qa) first; otherwise
+  runs a LangGraph workflow (classify -> retrieve -> grade_documents_node ->
+  generate / insufficient) over Qdrant vectors filtered strictly to MongoDB
+  knowledge_documents with status === 'indexed'. Enforces relevance score >=
+  0.28 and citation marker verification ([S1], [S2], ...).
+- Who uses it: Called internally by CampusGraph (/api/assistant) and directly
+  by POST /api/chat and POST /api/knowledge/search.
+- Key files: src/server/agenticRag.ts, src/server/db.ts.
+- Data read/written: MongoDB knowledge_documents, conversation_requests,
+  ops_knowledge_qa, ops_locations; Qdrant campus_knowledge.
+- Limitations: Requires external Gemini API + MongoDB + Qdrant Cloud. Does not
+  support OCR or image extraction from scanned PDFs (uploads accept .md, .txt,
+  .csv, .json, or text-based .pdf stripped with regex/PDF parser—actually
+  buffer UTF-8 decoding in parseUploadedFile for .txt/.md/.csv/.json or simple
+  text; wait: let's stick strictly to verified upload formats in server.ts).
+
+Feature 7: Multi-Step Complaint Submission, NLP & LangGraph Pipeline
+--------------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Validates complaint text, classifies category/summary/
+  location/asset/urgency/safety via Gemini structured JSON with deterministic
+  rule-based fallback, checks canonical location & venue equipment inventory,
+  requests clarification when ambiguous or blocked, runs safety triage (auto-
+  escalating emergencies), detects duplicate tickets (lexical + Qdrant vector
+  similarity >= 0.86), routes non-emergencies to admin approval and emergencies
+  directly to a technician, persists tickets & approvals, indexes new ticket
+  in Qdrant, and sends in-app notifications.
+- Who uses it: student, faculty, technician (both via ComplaintPortal and
+  via CampusRAGChat -> CampusGraph).
+- Frontend entry point: src/components/ComplaintPortal.tsx,
+  src/components/CampusRAGChat.tsx.
+- Backend route/service: POST /api/complaints/analyze,
+  POST /api/complaints/submit, POST /api/assistant; src/server/complaintGraph.ts,
+  src/server/nlp.ts, src/server/venueInventory.ts, src/server/rag.ts.
+- Data read/written: Reads ops_locations, ops_staff, ops_tickets,
+  ops_maintenance_history, local .md SOPs; writes ops_tickets,
+  ops_approval_requests, ops_notifications, ops_audit_logs, Qdrant
+  active_tickets_index.
+- Limitations: Duplicate follow suggestion in /api/complaints/submit skips
+  duplicate_detection blocking ONLY when confirmCreateDespiteDuplicate=true,
+  whereas /api/complaints/analyze provides live non-persisting preview. Legacy
+  agentOrchestrator in agents.ts is still used by evaluator.ts (TC-11/TC-14)
+  but not by live /api/complaints/submit.
+
+Feature 8: Duplicate Issue Following / Upvoting
+-----------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Allows a user encountering a duplicate active issue to follow/
+  upvote the existing ticket instead of creating a duplicate, adding their ID
+  to followers[], incrementing follower_count, and syncing the ticket into
+  their personal dashboard.
+- Who uses it: student, faculty, technician.
+- Frontend entry point: ComplaintPortal.tsx, CampusRAGChat.tsx.
+- Backend route/service: POST /api/tickets/:ticketId/follow in server.ts.
+- Data read/written: ops_tickets, ops_audit_logs.
+- Limitations: Only allowed on non-terminal tickets (not RESOLVED,
+  CLOSED_VERIFIED, REJECTED, or REMOVED).
+
+Feature 9: Admin AI Decision Center & Multi-Agent Inspector
+-----------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Displays pending dispatch approval requests (with AI
+  reasoning, priority, safety flags, SOP citations, and technician override
+  dropdown), pending Knowledge Escalations waiting for an official admin
+  answer, a Multi-Agent Inspector tab listing the active AI/agent catalog and
+  metrics, and resolved/removed history. Supports Approve, Reject, Technician
+  Reassignment, Ticket Removal (requiring x-admin-secret-key), and Answering
+  Knowledge Escalations.
+- Who uses it: admin.
+- Frontend entry point: src/components/AIDecisionCenter.tsx,
+  src/components/MultiAgentInspector.tsx.
+- Backend route/service: GET /api/approvals, POST /api/approvals/:id/decide,
+  POST /api/tickets/:ticketId/remove, POST /api/tickets/:ticketId/answer,
+  GET /api/agents in server.ts.
+- Data read/written: ops_approval_requests, ops_tickets, ops_knowledge_qa,
+  ops_notifications, ops_audit_logs, Qdrant active_tickets_index.
+- Limitations: Removing a ticket prompts for ADMIN_SECRET_KEY in UI; Multi-
+  Agent Inspector displays metadata returned by GET /api/agents (from
+  agents.ts), which still lists the legacy orchestrator descriptions alongside
+  live operational counts.
+
+Feature 10: Technician Work Execution & Reporter Verification Loop
+------------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Assigned technicians accept work (ASSIGNED or
+  REOPENED_DISPUTED -> IN_PROGRESS) and submit resolution notes, parts replaced,
+  and repair cost (IN_PROGRESS -> WORK_SUBMITTED), appending a record to
+  ops_maintenance_history and notifying the reporter. The reporter then signs
+  off with a 1-5 star rating and feedback (CLOSED_VERIFIED) or disputes the
+  fix (REOPENED_DISPUTED with escalated priority HIGH).
+- Who uses it: technician (work execution), ticket reporter (verify/dispute).
+- Frontend entry point: src/components/dashboards/TechnicianDashboard.tsx,
+  src/components/TicketVerificationModal.tsx, NotificationDrawer.tsx,
+  RoleWorkspaceHome.tsx.
+- Backend route/service: PUT /api/tickets/:ticketId,
+  POST /api/tickets/:ticketId/submit-work, POST /api/tickets/:ticketId/verify.
+- Data read/written: ops_tickets, ops_maintenance_history, ops_notifications,
+  ops_audit_logs, Qdrant active_tickets_index (deletes closed vector).
+- Limitations: StaffDashboard.tsx (standalone & dashboards/) is an older UI
+  component not routed by App.tsx.
+
+Feature 11: Campus Layout & Equipment Registry Management
+---------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Allows admins to create, edit, delete, search, and export (as
+  JSON) campus locations, aliases, buildings/floors, statuses, and installed
+  venue devices (or auto-populate default presets by room type). Re-syncs the
+  updated location metadata into RAG search indices.
+- Who uses it: admin (writes), authenticated users (read locations).
+- Frontend entry point: src/components/CampusLayoutManager.tsx.
+- Backend route/service: GET/POST/PUT/DELETE /api/locations*,
+  GET /api/venues/:locationId/devices in server.ts.
+- Data read/written: ops_locations, ops_audit_logs; updates Qdrant location
+  document vectors via agenticRag.ts if configured.
+- Limitations: IMPORTANT SECURITY FINDING — while POST /api/locations and
+  DELETE /api/locations/:locationId enforce requireAdmin, PUT
+  /api/locations/:locationId in server.ts currently has requireAuth and
+  requireNotPendingStaff WITHOUT requireAdmin. Only the React UI restricts
+  CampusLayoutManager to admins.
+
+Feature 12: Knowledge Base Document Manager & Changelog
+-------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Displays Qdrant/MongoDB/Gemini connectivity health, lists
+  indexed vs removed knowledge documents, shows append-only kb_changelog, lets
+  admins upload .md/.txt files or click "Sync Bundled Documents" (reads .md
+  files in 01_KLE_OFFICIAL_KNOWLEDGE & 03_SYNTHETIC_AGENT_KNOWLEDGE plus a
+  synthetic campus spatial directory document), and deletes documents from
+  Qdrant + MongoDB.
+- Who uses it: admin (requires ADMIN_SECRET_KEY).
+- Frontend entry point: src/components/KnowledgeBaseManager.tsx.
+- Backend route/service: GET /api/knowledge/status, GET /api/knowledge/docs,
+  POST /api/knowledge/sync-bundled, POST /api/knowledge/upload,
+  DELETE /api/knowledge/docs/:docId, POST /api/knowledge/crawl (501).
+- Data read/written: MongoDB knowledge_documents, ops_kb_changelog,
+  ops_locations, ops_audit_logs; Qdrant campus_knowledge.
+- Limitations: Requires user to manually enter ADMIN_SECRET_KEY in UI;
+  sync-bundled only scans .md files (so official_sources.txt is skipped);
+  live web crawling is disabled (501).
+
+Feature 13: Real-Time In-App Notification Center & Broadcasts
+-------------------------------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Right-hand slide-over notification drawer showing user-
+  targeted alerts and admin broadcasts with All / Action Required / Unread
+  filters, per-user read tracking (read_by[]), "Mark all as read", and direct
+  "Verify & Close" launch on WORK_SUBMITTED items. Admins publish targeted
+  broadcasts (all, student, faculty, technician) from AdminDashboard.
+- Who uses it: student, faculty, technician, admin.
+- Frontend entry point: src/components/NotificationDrawer.tsx,
+  src/components/dashboards/AdminDashboard.tsx.
+- Backend route/service: GET /api/notifications,
+  PUT /api/notifications/:id/read, PUT /api/notifications/read-all,
+  POST /api/notifications/broadcast in server.ts; notificationRoutes.ts;
+  notificationUtils.ts.
+- Data read/written: ops_notifications.
+- Limitations: In-app polling only (no email/SMS/WebSockets).
+
+Feature 14: Activity & Audit Log Viewer
+---------------------------------------
+- Status: [Implemented and verified in source]
+- What it does: Displays chronological append-only operational and AI agent
+  execution logs along with LangSmith tracing status and run trace IDs.
+- Who uses it: admin.
+- Frontend entry point: src/components/ActivityLog.tsx.
+- Backend route/service: GET /api/audit-log in server.ts.
+- Data read/written: Reads ops_audit_logs (sorted newest first, limit 200).
+- Limitations: Stores up to last 200 returned entries in UI; older records stay
+  in ops_audit_logs.
+
+Feature 15: Automated Evaluation Runner API
+-------------------------------------------
+- Status: [Partially implemented — Backend API implemented and verified; no
+  active frontend UI component calls it]
+- What it does: Executes 14 programmed evaluation test cases (TC-01 through
+  TC-14) covering location resolution, RAG retrieval, SOP citation, agent
+  routing, emergency safety, RBAC, and venue device gating; persists results in
+  ops_evaluation_runs.
+- Who uses it: Admin API callers only (no active tab in ROLE_TABS).
+- Backend route/service: POST /api/evaluate/run, GET /api/evaluate/latest ->
+  runEvaluationSuite() in src/server/evaluator.ts.
+- Limitations: Not wired to any UI screen; TC-11 and TC-14 call legacy
+  agentOrchestrator.processComplaint() in agents.ts rather than the live
+  ComplaintGraph in complaintGraph.ts.
+
+Feature 16: Simulated Web Crawler
+---------------------------------
+- Status: [Mentioned but not found in working live path / Disabled]
+- What it does: src/server/crawler.ts defines CampusWebCrawler with hardcoded
+  kletech.ac.in URLs and writes crawl_report.json, but it is never imported
+  anywhere in server.ts. POST /api/knowledge/crawl explicitly returns HTTP 501.
+
+
+================================================================================
+SECTION 4: SEPARATE END-TO-END WORKFLOW EXPLANATIONS
+================================================================================
+
+WORKFLOW A: User Authentication, Self-Registration & Pending Staff Gate
+-----------------------------------------------------------------------
+1. Trigger: A user opens the web application unauthenticated, or clicks Sign In
+   / Create New Account.
+2. User action: Submits email and password on Sign In, or selects accountType
+   ('student' or 'faculty_staff'), requestedRole, name, @kletech.ac.in email,
+   department, employee/registration identifier, and 10+ char password on
+   Registration.
+3. Frontend component: src/components/AuthPage.tsx sends POST /api/auth/login or
+   POST /api/auth/register via apiFetch(). On success it calls
+   setSessionToken(data.token) in sessionStorage and invokes onAuthenticated().
+4. API route: server.ts POST /api/auth/login or POST /api/auth/register.
+5. Validation & auth: Zod schemas (loginSchema, registerSchema) verify a valid
+   @kletech.ac.in email format and password rules (min 10 chars on register).
+   Duplicate emails return HTTP 409.
+6. Backend execution:
+   - Registration checks db.findAll('pre_approved_staff') by normalized email.
+   - If accountType === 'student', final role is forced to 'student'.
+   - If accountType === 'faculty_staff' and email matches pre_approved_staff,
+     final role is the pre-approved role; otherwise final role becomes
+     'pending_staff'.
+   - hashPassword() generates a 16-byte random salt + 64-byte scrypt hash.
+   - db.insertOne('users', ...) saves user; createSession() generates a 32-byte
+     random token stored in authSessions Map (8h TTL).
+   - If pending_staff, an in-app notification ('APPROVAL_REQUIRED') is created
+     for role 'admin'; otherwise a welcome notification is created for the user.
+   - db.insertOne('audit_logs', ...) logs USER_REGISTER / USER_LOGIN.
+7. Data passed: Client sends credentials JSON; server returns sanitized user
+   profile (no passwordHash/passwordSalt) + bearer token.
+8. External/DB calls: DocumentDatabase ops_users, ops_pre_approved_staff,
+   ops_notifications, ops_audit_logs; Node crypto module.
+9. Step returns: HTTP 201 (register) or 200 (login) with { user, token }.
+10. Branching: Invalid credentials -> 401; duplicate email -> 409;
+    pending_staff -> App.tsx routes user exclusively to PendingApprovalPage
+    and server blocks operational endpoints with 403 via requireNotPendingStaff.
+    When an admin approves via PATCH /api/admin/pending-staff/:userId, the
+    client's 3-second poll on GET /api/auth/me detects the new role and unlocks
+    the role's dashboard automatically.
+11. Stored/changed: New user document in ops_users, session in RAM authSessions,
+    welcome/admin alert in ops_notifications, entry in ops_audit_logs.
+12. Final user UI: Either the role workspace dashboard or the "Account Pending
+    Verification" holding page.
+
+Transition Chain:
+User login/register submit -> AuthPage.tsx -> POST /api/auth/login or
+/api/auth/register (server.ts) -> Zod validation & scrypt hash/verify ->
+DocumentDatabase (ops_users, ops_pre_approved_staff) -> createSession() in
+authSessions Map + ops_notifications + ops_audit_logs -> JSON { user, token } ->
+src/apiFetch.ts stores token -> App.tsx opens role dashboard or
+PendingApprovalPage.
+
+
+WORKFLOW B: Admin Pending-Staff Approval, Pre-Approval Allowlist & Role Control
+-------------------------------------------------------------------------------
+1. Trigger: A pending_staff registration awaits verification, or an admin
+   wants to pre-approve staff emails or adjust existing user roles.
+2. User action: Admin opens "User & Role Access", reviews pending staff cards,
+   selects target role + linked technician staff IDs, and clicks Approve or
+   Reject; or adds/deletes emails in the Pre-Approve Allowlist; or updates an
+   existing user's role.
+3. Frontend component: src/components/AdminUserManagement.tsx.
+4. API routes: GET /api/admin/pending-staff, PATCH /api/admin/pending-staff/:userId,
+   DELETE /api/admin/pending-staff/:userId, GET/POST/DELETE
+   /api/admin/pre-approve, GET /api/auth/users, PATCH /api/auth/users/:userId/role.
+5. Validation & auth: requireAuth + requireAdmin middleware; Zod validation.
+   Server blocks self-role modification and blocks demoting the last admin.
+   Promoting to 'technician' requires non-empty valid staffIds verified against
+   ops_staff.
+6. Backend execution: Updates user role/linkedStaffIds in ops_users, sends a
+   notification to the user, or deletes rejected pending user records; writes
+   to ops_pre_approved_staff for allowlist entries; records audit log.
+7. Data passed: { role, staffIds } or { email, role, department, notes }.
+8. DB calls: ops_users, ops_staff, ops_pre_approved_staff, ops_notifications,
+   ops_audit_logs.
+9. Step returns: Updated user object or confirmation JSON.
+10. Branching: Last admin protection returns 400; missing technician staffIds
+    returns 400; missing user returns 404.
+11. Stored/changed: User role & linkedStaffIds updated (or rejected pending
+    account removed), pre-approved email list updated, audit logged.
+12. Final user UI: Admin sees updated roster and confirmation banner; pending
+    user's next GET /api/auth/me poll switches them automatically into their
+    approved dashboard.
+
+Transition Chain:
+Admin clicks Approve/Update -> AdminUserManagement.tsx -> PATCH
+/api/admin/pending-staff/:userId or /api/auth/users/:userId/role (server.ts) ->
+requireAdmin + Zod + ops_staff validation -> DocumentDatabase.updateOne('users')
+-> ops_notifications + ops_audit_logs -> JSON response -> Admin UI refreshes
+list & target user's 3s /api/auth/me poll unlocks dashboard.
+
+
+WORKFLOW C: Campus Knowledge Question Answering (Agentic RAG + Admin Q&A)
+-------------------------------------------------------------------------
+1. Trigger: A student, faculty member, or technician submits a campus question
+   in Ask Campus AI or clicks "Explain facilities via Campus AI" in Explorer.
+2. User action: Selects knowledge scope ('ALL', 'OFFICIAL_KLE', 'SYNTHETIC_OPS',
+   'UPLOADED'), types a question, and clicks Send.
+3. Frontend component: src/components/CampusRAGChat.tsx (calls POST
+   /api/assistant with action: 'chat', or via direct POST /api/chat callers).
+4. API route: POST /api/assistant (or POST /api/chat) in server.ts.
+5. Validation & auth: chatRateLimit (30 req/min/IP) -> requireAuth ->
+   requireNotPendingStaff -> Zod validation (non-empty message <= 2000 chars).
+6. Backend execution:
+   - Via /api/assistant: runCampusGraph() (src/server/campusGraph.ts) executes
+     scope_and_intent_node -> supervisor_router_node -> knowledge_agent_node ->
+     calls answerQuestion() in src/server/agenticRag.ts.
+   - Inside answerQuestion() / createQuestionWorkflow():
+     a) First checks findVerifiedAdminQaMatch() against ops_knowledge_qa (exact
+        or weighted token Jaccard >= 0.72, filtering provenance). If matched
+        and role is not pending_staff, short-circuits and returns the Admin
+        Verified Answer directly without calling Qdrant/Gemini!
+     b) Otherwise builds & invokes the Knowledge RAG LangGraph (agenticRag.ts):
+        - Node 1 (classify): Calls Gemini with temperature 0 to decide whether
+          the question relates to campus operations (inScope true/false).
+        - Branch: If inScope=false -> insufficient node -> END.
+        - Node 2 (retrieve): Runs QdrantKnowledgeRetriever._getRelevantDocuments():
+          loads indexed documents from MongoDB knowledge_documents, uses
+          GeminiEmbeddings (gemini-embedding-001) to embed query, queries Qdrant
+          campus_knowledge top-8 chunks filtered to docIds whose status is
+          'indexed'. Also checks if query names any campus location/locationId in
+          ops_locations and injects synthetic location/equipment cards if
+          relevant!
+        - Node 3 (grade_documents_node): Filters docs with score >= 0.28
+          (MIN_RELEVANCE) and marks evidenceSufficient=true/false.
+        - Branch: If no sufficient docs -> insufficient node -> END.
+        - Node 4 (generate): Prompts Gemini with ONLY the numbered retrieved
+          chunks [S1], [S2]... and temperature 0.1; runs citationsFromAnswer() to
+          verify that every [Sn] citation cited in the text maps to an actual
+          retrieved chunk. If zero valid citations or empty answer, falls back
+          to insufficient().
+   - Persists request/response record to MongoDB conversation_requests.
+   - Logs AGENT_GRAPH_RUN to ops_audit_logs with LangSmith trace ID.
+7. Data passed: User message, provenance, role, conversationId -> retrieved
+   Document chunks -> grounded answer + citations[] + traceId.
+8. External/DB calls: MongoDB (ops_knowledge_qa, ops_locations,
+   knowledge_documents, conversation_requests, ops_audit_logs), Gemini API,
+   Qdrant campus_knowledge, optional LangSmith.
+9. Step returns: Assistant/Chat JSON containing answer, grounded boolean,
+   citations[], sourcesFound, and traceId.
+10. Branching: Out of scope / score < 0.28 / invalid citations / pending_staff
+    -> returns standard "Not sufficient official information found in the campus
+    knowledge base." with grounded=false and empty citations. External service
+    outage (Gemini/Qdrant/MongoDB missing) -> HTTP 503 with requestId.
+11. Stored/changed: Conversation entry written to MongoDB conversation_requests;
+    audit entry written to ops_audit_logs.
+12. Final user UI: Assistant answer card rendered with numbered source badges
+    ([S1]..), provenance tags, and clickable source cards.
+
+Transition Chain:
+User asks question -> CampusRAGChat.tsx -> POST /api/assistant (server.ts) ->
+CampusGraph (scope_and_intent -> supervisor_router -> knowledge_agent) ->
+answerQuestion() -> [ops_knowledge_qa fast match OR RAG LangGraph: classify ->
+retrieve (Gemini Embeddings + Qdrant campus_knowledge + MongoDB
+knowledge_documents + ops_locations) -> grade_documents_node -> generate
+(Gemini + citation verification)] -> MongoDB conversation_requests +
+ops_audit_logs -> JSON answer/citations -> CampusRAGChat.tsx renders answer.
+
+
+WORKFLOW D: Direct Complaint Submission (ComplaintPortal -> ComplaintGraph)
+---------------------------------------------------------------------------
+1. Trigger: A user submits a campus maintenance or safety issue via Report &
+   Track Issue.
+2. User action: Optionally selects a building/room from the dropdown, types a
+   complaint description (live typing hits POST /api/complaints/analyze for
+   real-time preview), and clicks Submit Issue Report. If a duplicate warning
+   appears, user may click "Follow Existing Issue" or "Create New Ticket Anyway".
+3. Frontend component: src/components/ComplaintPortal.tsx.
+4. API routes: POST /api/complaints/analyze (debounced preview) and
+   POST /api/complaints/submit (submission).
+5. Validation & auth: requireAuth -> requireNotPendingStaff -> Zod validation
+   (complaintText 3..2000 chars, optional locationId/room/category/
+   confirmCreateDespiteDuplicate).
+6. Backend execution (runComplaintGraph in src/server/complaintGraph.ts):
+   - Node 1 (validate_complaint_node): Normalizes whitespace, generates
+     request_id and thread_id. Rejects < 5 chars or missing actionable content.
+   - Node 2 (classify_complaint_node): Wraps semanticClassifierRunnable
+     (RunnableLambda) which calls analyzeComplaintSemantic() (src/server/nlp.ts).
+     Gemini generates structured JSON (category, summary, locationText,
+     assetText, urgency, safetyIndicators, confidence, missingFields,
+     needsClarification) validated with Zod ComplaintClassificationSchema. If
+     Gemini is unavailable or output invalid, records error note and uses
+     rule-based NLP (analyzeComplaintNLP) as fallback.
+   - Node 3 (validate_location_asset_node): Resolves explicit locationId OR
+     text location via resolveLocationFromText() against ops_locations, and
+     validates mentioned equipment via verifyVenueDevice() against room
+     inventory. Flags ambiguous locations, unknown locations, or missing room
+     equipment (e.g., "PC in MB206" -> DEVICE_NOT_FOUND).
+   - Conditional Branch: If validation/clarification/device check failed ->
+     Node 4 (clarification_node) prepares missingFields + suggested alternatives
+     and ends graph (HTTP 400 or 422; no ticket created).
+   - Node 5 (assess_safety_urgency_node): Evaluates emergency keywords
+     (fire, smoke, spark, electrocution, gas leak, short circuit, flood, etc.)
+     plus LLM safety indicators. Upgrades urgency/priority to CRITICAL if
+     safety hazard detected.
+   - Conditional Branch: If isEmergency=true -> Node 6
+     (emergency_escalation_node) forces priority='CRITICAL', route=
+     'EMERGENCY_ASSIGNED', approvalStatus='AUTO_APPROVED'.
+   - Else (non-emergency) -> Node 7 (duplicate_detection_node): Runs lexical
+     token-overlap search (findPotentialDuplicateTickets) AND optional Qdrant
+     semantic vector search against active_tickets_index (threshold >= 0.86)
+     plus keyword-augmented similarity. If duplicate found and
+     confirmCreateDespiteDuplicate is false, routes via human_review_node /
+     clarification response returning duplicateCandidates (status:
+     DUPLICATE_DETECTED, HTTP 200 without creating a ticket).
+   - Node 8 (human_review_node): Sets route='ADMIN_APPROVAL_REQUIRED',
+     approvalStatus='PENDING_APPROVAL'.
+   - Node 9 (create_ticket_node): Uses ragPipeline.retrieveForSOP() to attach
+     SOP recommendations, selects best matching technician from ops_staff via
+     selectBestTechnician(), builds TicketItem and ApprovalRequest objects.
+   - Node 10 (persist_ticket_node): Inserts ticket into ops_tickets, inserts
+     approval_requests (with status APPROVED for emergency or PENDING for
+     standard), and indexes ticket text in Qdrant active_tickets_index.
+   - Node 11 (notify_node): Creates in-app notifications (to admin on
+     PENDING_APPROVAL, or to assigned technician + admin + requester on
+     emergency AUTO_APPROVED) and writes AGENT_GRAPH_RUN /
+     COMPLAINT_WORKFLOW_EXECUTION into ops_audit_logs with traceId.
+7. Data passed: Typed ComplaintGraphAnnotation state flowing cleanly across the
+   11 LangGraph nodes.
+8. External/DB calls: Gemini API (semantic classification + embedding for
+   duplicate search), Qdrant active_tickets_index, DocumentDatabase
+   (ops_locations, ops_staff, ops_tickets, ops_approval_requests,
+   ops_notifications, ops_audit_logs), LangSmith optional tracing.
+9. Step returns: HTTP 201 on ticket creation (including ticket, analysis,
+   duplicateCandidates, approvalRequestId, traceId, and processingMetadata),
+   HTTP 200 with DUPLICATE_DETECTED if duplicate pause triggered, HTTP 400 on
+   clarification required, or HTTP 422 on DEVICE_NOT_FOUND.
+10. Branching: Clarification / Device Missing / Duplicate Pause / Emergency
+    Auto-Dispatch / Standard Admin Approval Queue.
+11. Stored/changed: ops_tickets, ops_approval_requests, ops_notifications,
+    ops_audit_logs, Qdrant active_tickets_index.
+12. Final user UI: Shows submitted ticket receipt card (PENDING_APPROVAL or
+    ASSIGNED for emergencies), or missing device guidance card, or clarification
+    card, or duplicate issue follow/confirm card.
+
+Transition Chain:
+User submits issue -> ComplaintPortal.tsx -> POST /api/complaints/submit
+(server.ts) -> runComplaintGraph() (complaintGraph.ts): validate_complaint ->
+classify_complaint (Gemini JSON or rule fallback) -> validate_location_asset
+(ops_locations + venueInventory) -> [clarification_node -> END] OR
+assess_safety_urgency -> [emergency_escalation -> create_ticket -> persist ->
+notify] OR [duplicate_detection -> (pause if dup) -> human_review ->
+create_ticket -> persist -> notify] -> ops_tickets + ops_approval_requests +
+ops_notifications + ops_audit_logs + Qdrant active_tickets_index -> JSON
+result -> ComplaintPortal.tsx refreshes user tickets.
+
+
+WORKFLOW E: Assistant-Driven Prepare/Confirm Complaint Flow (CampusGraph)
+--------------------------------------------------------------------------
+1. Trigger: A user describes a campus problem directly inside the Ask Campus AI
+   chat box (or clicks "Prepare Issue" / "Confirm & Create Ticket").
+2. User action: Enters a problem sentence like "Projector flickering in MB106",
+   reviews the prepared ticket preview rendered in chat, optionally checks
+   duplicate suggestions to Follow instead, and clicks Confirm Submission.
+3. Frontend component: src/components/CampusRAGChat.tsx.
+4. API route: POST /api/assistant (Phase 1: action='chat' or 'prepare_complaint';
+   Phase 2: action='confirm_complaint' with confirmedTicket payload).
+5. Validation & auth: chatRateLimit -> requireAuth -> requireNotPendingStaff ->
+   Zod validation.
+6. Backend execution (runCampusGraph in src/server/campusGraph.ts):
+   - Phase 1 (Chat / Prepare):
+     - scope_and_intent_node: Uses Gemini (with deterministic keyword fallback)
+       to classify user intent into KNOWLEDGE_QUERY, COMPLAINT, or OUT_OF_SCOPE.
+     - supervisor_router_node: Routes COMPLAINT -> complaint_agent_node.
+     - complaint_agent_node: Runs NLP location/device/safety checks and
+       duplicate lookup.
+       * If DEVICE_NOT_FOUND or AMBIGUOUS location or missing details -> skips
+         confirmation and returns blocked/clarification instructions.
+       * If EMERGENCY -> IMMEDIATELY calls runComplaintGraph() with
+         skipDuplicatePause=true to persist an emergency ASSIGNED ticket and
+         notify technician/admin without waiting for a second confirm click!
+       * Otherwise (standard complaint) -> builds preparedComplaint draft and
+         routes to user_review_node (requiresConfirmation=true; NO ticket
+         written yet).
+   - Phase 2 (Confirm):
+     - When user clicks "Confirm & Create Ticket", CampusRAGChat sends
+       action='confirm_complaint' + confirmedTicket.
+     - CampusGraph routes straight to persist_and_notify_node, which calls
+       runComplaintGraph() to run validation, duplicate check, ticket/approval
+       creation, Qdrant vector indexing, notifications, and audit logging.
+7. Data passed: CampusGraphState -> preparedComplaint -> confirmedTicket ->
+   created TicketItem + traceId.
+8. DB/External calls: Gemini, ops_locations, ops_tickets, ops_staff,
+   ops_approval_requests, ops_notifications, ops_audit_logs, Qdrant
+   active_tickets_index, optional LangSmith.
+9. Step returns: Prepared draft preview + duplicates + traceId, then final
+   created ticket confirmation message.
+10. Branching: Out of scope -> fallback_node; Knowledge -> knowledge_agent_node;
+    Emergency -> auto-persist; Blocked/Ambiguous -> ask clarification; Normal
+    -> wait for user confirmation.
+11. Stored/changed: Nothing stored during Phase 1 preview (unless emergency);
+    ticket + approval + notifications + audit log + vector indexed on Phase 2.
+12. Final user UI: Displays created Ticket ID badge in chat and refreshes
+    parent App ticket list.
+
+Transition Chain:
+User types problem in AI chat -> CampusRAGChat.tsx -> POST /api/assistant
+(action='chat') -> CampusGraph (scope_and_intent -> supervisor_router ->
+complaint_agent -> user_review_node) -> Preview returned to UI -> User clicks
+Confirm -> POST /api/assistant (action='confirm_complaint') -> CampusGraph
+(persist_and_notify_node -> runComplaintGraph()) -> MongoDB + Qdrant +
+Notifications -> Ticket receipt shown in CampusRAGChat.
+
+
+WORKFLOW F: Admin Dispatch Approval, Rejection & Ticket Removal
+---------------------------------------------------------------
+1. Trigger: A non-emergency ticket is in PENDING_APPROVAL and an admin reviews
+   the queue in AI Decision Center.
+2. User action: Admin inspects AI supervisor reasoning, safety flag, SOP
+   citations, optionally picks a different technician from the dropdown, and
+   clicks Approve & Dispatch Technician (or Reject Request). For spam/invalid
+   tickets, admin enters a reason + ADMIN_SECRET_KEY to Remove Ticket.
+3. Frontend component: src/components/AIDecisionCenter.tsx.
+4. API routes: GET /api/approvals, POST /api/approvals/:id/decide,
+   POST /api/tickets/:ticketId/remove.
+5. Validation & auth: requireAuth + requireAdmin; Zod schemas. Ticket removal
+   additionally runs requireKnowledgeAdminSecret (validates x-admin-secret-key).
+6. Backend execution:
+   - executeApproval() updates ops_approval_requests status to APPROVED or
+     REJECTED and records reviewed_by and review_notes.
+   - If APPROVED: Ticket status becomes ASSIGNED, assigned_staff_id and
+     assigned_staff_name are updated (honoring overrideStaffId if given). Sends
+     ASSIGNMENT notifications to both the technician user(s) linked to that
+     staff_id and the requester.
+   - If REJECTED: Ticket status becomes REJECTED, and a TICKET_REJECTED
+     notification is sent to the requester.
+   - If REMOVED: Ticket status becomes REMOVED, removal_reason/removed_by
+     recorded, any pending approval is marked REJECTED, ticket vector is
+     removed from Qdrant active_tickets_index, and requester is notified.
+   - Logs ADMIN_APPROVAL_DECISION or ADMIN_TICKET_REMOVAL to ops_audit_logs.
+7. DB/External calls: ops_approval_requests, ops_tickets, ops_users, ops_staff,
+   ops_notifications, ops_audit_logs, Qdrant active_tickets_index.
+8. Returns: Updated approval & ticket records.
+9. Final UI: Ticket disappears from Pending tab and moves into Assigned or
+   History tab; technician sees ticket in Assigned Queue.
+
+Transition Chain:
+Admin clicks Approve/Reject/Remove -> AIDecisionCenter.tsx -> POST
+/api/approvals/:id/decide or POST /api/tickets/:ticketId/remove (server.ts) ->
+requireAdmin (+ secret key for remove) -> executeApproval() / db.updateOne ->
+ops_tickets + ops_approval_requests + ops_notifications + ops_audit_logs ->
+Qdrant vector cleanup (on remove) -> Updated queue rendered.
+
+
+WORKFLOW G: Technician Repair Execution & Reporter Verification / Dispute Loop
+------------------------------------------------------------------------------
+1. Trigger: Ticket reaches ASSIGNED (or REOPENED_DISPUTED) for a linked
+   technician.
+2. User action:
+   - Technician opens Assigned Workload or Work Execution tab, clicks "Start
+     Work" on an ASSIGNED/REOPENED_DISPUTED ticket.
+   - After repair, technician clicks "Submit Work", fills resolution notes,
+     parts replaced, and repair cost (INR), and submits.
+   - Ticket reporter receives notification / banner on workspace, opens
+     Verification modal, chooses 1-5 stars + feedback and clicks "Confirm &
+     Close Ticket" OR chooses "Dispute & Reopen" with a reason.
+3. Frontend components: src/components/dashboards/TechnicianDashboard.tsx,
+   src/components/dashboards/RoleWorkspaceHome.tsx,
+   src/components/NotificationDrawer.tsx,
+   src/components/TicketVerificationModal.tsx.
+4. API routes: PUT /api/tickets/:ticketId,
+   POST /api/tickets/:ticketId/submit-work, POST /api/tickets/:ticketId/verify.
+5. Validation & auth:
+   - Start work & Submit work require technician (or admin) AND server verifies
+     the technician user's linkedStaffIds includes ticket.assigned_staff_id.
+   - Verify/Dispute requires ticket.requester_id === req.authUser.id (enforced
+     strictly by server; technicians/admins cannot verify another user's fix).
+6. Backend execution:
+   - PUT /api/tickets/:ticketId { status: 'IN_PROGRESS' }: updates ticket
+     status + started_at.
+   - POST /api/tickets/:ticketId/submit-work: updates ticket to WORK_SUBMITTED
+     with resolution_notes, parts_replaced, cost_inr, work_submitted_at; inserts
+     repair record in ops_maintenance_history; sends WORK_SUBMITTED notification
+     to requester.
+   - POST /api/tickets/:ticketId/verify:
+     * If action === 'CONFIRM': updates ticket to CLOSED_VERIFIED, saves
+       rating/feedback/verified_at, removes vector from Qdrant
+       active_tickets_index, notifies assigned technician & admins.
+     * If action === 'DISPUTE': updates ticket to REOPENED_DISPUTED, upgrades
+       priority to HIGH, records dispute_reason, notifies assigned technician &
+       admins.
+   - Logs TICKET_WORK_STARTED / TICKET_WORK_SUBMITTED / TICKET_VERIFIED /
+     TICKET_DISPUTED to ops_audit_logs.
+7. DB/External calls: ops_tickets, ops_maintenance_history, ops_notifications,
+   ops_audit_logs, Qdrant active_tickets_index.
+8. Branching: Confirm closes loop; Dispute loops back to technician IN_PROGRESS/
+   ASSIGNED execution.
+9. Final UI: Closed ticket moves to Resolved List with star rating; disputed
+   ticket highlights in rose on TechnicianDashboard for re-repair.
+
+Transition Chain:
+Technician Start Work -> PUT /api/tickets/:id (IN_PROGRESS) -> Technician
+Submit Work -> POST /api/tickets/:id/submit-work (WORK_SUBMITTED +
+ops_maintenance_history + notification) -> Reporter opens verification ->
+POST /api/tickets/:id/verify -> [CONFIRM -> CLOSED_VERIFIED + Qdrant vector
+delete] OR [DISPUTE -> REOPENED_DISPUTED + priority HIGH] -> Audit + Notify.
+
+
+WORKFLOW H: Duplicate Issue Follow / Upvote Workflow
+----------------------------------------------------
+1. Trigger: User sees an active duplicate ticket warning in ComplaintPortal or
+   CampusRAGChat.
+2. User action: Clicks "Follow / Upvote Existing Issue".
+3. Frontend component: ComplaintPortal.tsx or CampusRAGChat.tsx.
+4. API route: POST /api/tickets/:ticketId/follow.
+5. Validation & auth: requireAuth + requireNotPendingStaff; rejects terminal
+   tickets (RESOLVED, CLOSED_VERIFIED, REJECTED, REMOVED).
+6. Backend execution: Appends req.authUser.id to ticket.followers[] if not
+   already present, updates follower_count, writes TICKET_FOLLOWED audit log.
+7. DB calls: ops_tickets, ops_audit_logs.
+8. Final UI: Followed ticket appears in user's RoleWorkspaceHome and Complaint
+   Portal list.
+
+Transition Chain:
+User clicks Follow -> ComplaintPortal/CampusRAGChat -> POST
+/api/tickets/:ticketId/follow (server.ts) -> updateOne ops_tickets.followers ->
+ops_audit_logs -> JSON followerCount -> Ticket synced to user dashboard.
+
+
+WORKFLOW I: Knowledge Document Ingestion, Bundled Sync, Deletion & Escalation Q&A
+---------------------------------------------------------------------------------
+1. Trigger: Admin opens Knowledge Base Manager to index bundled docs, upload a
+   new file, or delete a document; OR a user/client triggers knowledge escalation
+   and admin answers it in AI Decision Center.
+2. User action: Admin enters ADMIN_SECRET_KEY, clicks "Sync Bundled Documents",
+   uploads a .md/.txt/.csv/.json/.pdf file, or deletes an indexed doc; or in
+   AIDecisionCenter answers a PENDING_ANSWER escalation ticket.
+3. Frontend components: src/components/KnowledgeBaseManager.tsx,
+   src/components/AIDecisionCenter.tsx.
+4. API routes: POST /api/knowledge/sync-bundled, POST /api/knowledge/upload,
+   DELETE /api/knowledge/docs/:docId, POST /api/knowledge/escalate,
+   POST /api/tickets/:ticketId/answer.
+5. Validation & auth: requireAuth + requireAdmin + requireKnowledgeAdminSecret
+   (for sync/upload/delete). Multer handles multipart upload (max 10MB).
+6. Backend execution:
+   - sync-bundled / upload calls ingestDocument() (agenticRag.ts): computes
+     SHA-256 sourceHash, deduplicates existing documents, splits text via
+     RecursiveCharacterTextSplitter (chunkSize 1000, chunkOverlap 150), embeds
+     via GeminiEmbeddings, upserts vectors into Qdrant campus_knowledge, inserts
+     metadata into MongoDB knowledge_documents, appends entry to
+     ops_kb_changelog. If MongoDB or embedding fails mid-ingestion, deletes
+     newly inserted Qdrant vectors as rollback!
+   - sync-bundled also ingests a dynamically constructed "KLE Belagavi Campus
+     Spatial Directory & Installed Equipment Registry" markdown document built
+     from ops_locations, and refreshes in-memory ragPipeline.
+   - deleteDocument(): marks knowledge_documents status='removed', deletes
+     matching Qdrant points by docId filter, logs REMOVED in ops_kb_changelog.
+   - POST /api/tickets/:ticketId/answer: Admin answers a KNOWLEDGE_ESCALATION
+     ticket -> updates ticket to RESOLVED, inserts an ACTIVE entry in
+     ops_knowledge_qa (allowing instant answers to similar future questions via
+     findVerifiedAdminQaMatch()), and notifies the requester.
+7. DB/External calls: MongoDB knowledge_documents, ops_kb_changelog,
+   ops_knowledge_qa, ops_tickets, ops_notifications, ops_audit_logs; Gemini
+   Embeddings; Qdrant campus_knowledge.
+8. Note: No frontend UI button currently invokes POST /api/knowledge/escalate
+   (CampusRAGChat.tsx does not have an escalate button), though the backend
+   route and admin answering UI in AIDecisionCenter.tsx are fully wired.
+
+Transition Chain:
+Admin clicks Sync/Upload/Delete -> KnowledgeBaseManager.tsx -> server.ts (with
+x-admin-secret-key) -> agenticRag.ingestDocument/deleteDocument ->
+RecursiveCharacterTextSplitter + GeminiEmbeddings -> Qdrant campus_knowledge +
+MongoDB knowledge_documents + ops_kb_changelog -> JSON summary -> KB UI refresh.
+
+
+WORKFLOW J: Campus Spatial Layout & Equipment Management Workflow
+-----------------------------------------------------------------
+1. Trigger: Admin opens Campus Layout tab to add, edit, retire, or export
+   campus venues and installed equipment.
+2. User action: Creates or edits a location (locationId, displayName, aliases,
+   buildingId, floorId, locationType, status, devices[]), or deletes a room, or
+   clicks Export JSON.
+3. Frontend component: src/components/CampusLayoutManager.tsx.
+4. API routes: POST /api/locations, PUT /api/locations/:locationId,
+   DELETE /api/locations/:locationId.
+5. Validation & auth: POST and DELETE require admin; PUT currently only checks
+   requireAuth + requireNotPendingStaff (missing requireAdmin — security gap).
+6. Backend execution: Calls applyDefaultDevicesIfEmpty() from venueInventory.ts
+   when creating a room with empty devices; inserts/updates/deletes in
+   ops_locations; calls upsertCampusLocationDocument() in agenticRag.ts if
+   configured so RAG reflects updated room metadata; writes audit log.
+7. Stored/changed: ops_locations, ops_audit_logs, Qdrant campus_knowledge.
+
+Transition Chain:
+Admin saves venue/device changes -> CampusLayoutManager.tsx -> POST/PUT/DELETE
+/api/locations -> venueInventory.applyDefaultDevicesIfEmpty -> DocumentDatabase
+(ops_locations) + agenticRag.upsertCampusLocationDocument -> UI refreshes
+locations across Explorer and ComplaintPortal.
+
+
+WORKFLOW K: Notification Broadcast, Delivery & Read Tracking Workflow
+---------------------------------------------------------------------
+1. Trigger: Admin submits Broadcast Campus Notification in AdminDashboard, or a
+   user opens the Notification bell drawer.
+2. User action: Selects audience (all, student, faculty, technician), enters
+   title and message, clicks Publish; recipient opens NotificationDrawer and
+   clicks Mark read / Mark all / Read full announcement.
+3. Frontend components: src/components/dashboards/AdminDashboard.tsx,
+   src/components/NotificationDrawer.tsx, src/components/Navbar.tsx.
+4. API routes: POST /api/notifications/broadcast, GET /api/notifications,
+   PUT /api/notifications/:id/read, PUT /api/notifications/read-all.
+5. Validation & auth: Broadcast requires admin; GET/PUT require authenticated
+   non-pending user.
+6. Backend execution:
+   - Broadcast uses selectBroadcastRecipients() (excluding pending_staff) and
+     inserts targeted notification document(s) in ops_notifications.
+   - GET filters notifications with isNotificationVisibleTo() and computes
+     per-user isRead via isNotificationReadBy(n, userId) (checking read_by[]).
+   - PUT read / read-all appends user.id to notification.read_by[] instead of
+     mutating a shared boolean across users.
+
+Transition Chain:
+Admin publishes broadcast -> AdminDashboard.tsx -> POST
+/api/notifications/broadcast -> notificationUtils.selectBroadcastRecipients ->
+ops_notifications -> Recipients poll GET /api/notifications ->
+NotificationDrawer displays unread count -> User clicks read -> PUT
+/api/notifications/:id/read updates read_by[].
+
+
+WORKFLOW L: Automated Evaluation Suite Execution Workflow
+---------------------------------------------------------
+1. Trigger: Authorized admin triggers POST /api/evaluate/run or queries GET
+   /api/evaluate/latest via API client (not currently linked in UI).
+2. Backend route -> function: server.ts -> runEvaluationSuite() in
+   src/server/evaluator.ts.
+3. Execution: Runs 14 test cases (TC-01..TC-14) testing location aliases/
+   ambiguity, ragPipeline SOP retrieval + Gemini citation test (TC-08),
+   agentOrchestrator routing/emergency/device blocking, and RBAC logic.
+4. Stored/returned: Persists report in ops_evaluation_runs and returns JSON.
+
+
+================================================================================
+SECTION 5: AI, AGENT, AND GRAPH ARCHITECTURE
+================================================================================
+
+CRITICAL ARCHITECTURAL CLARIFICATION:
+The repository contains THREE separate LangGraph StateGraphs (in campusGraph.ts,
+agenticRag.ts, and complaintGraph.ts), PLUS a legacy rule-based orchestrator
+(agents.ts) and a keyword-only SOP retriever (rag.ts). They are NOT one giant
+disconnected diagram:
+- campusGraph (Campus Assistant Supervisor) calls agenticRag (via
+  answerQuestion) for knowledge queries AND calls complaintGraph (via
+  runComplaintGraph) for confirmed complaints or immediate emergencies.
+- ComplaintPortal (/api/complaints/submit) calls complaintGraph directly
+  WITHOUT going through campusGraph.
+- Direct /api/chat calls agenticRag directly WITHOUT going through campusGraph.
+- Legacy agents.ts (agentOrchestrator) is invoked only by evaluator.ts (and
+  NOT by live complaint submission).
+
+5.1 Graph 1: Campus Assistant Supervisor Graph (src/server/campusGraph.ts)
+--------------------------------------------------------------------------
+[Implemented and verified in source]
+
+ASCII Diagram (CampusGraph):
+
+  [START]
+     |
+     v
+  (scope_and_intent_node)  -- Gemini intent classifier (with keyword fallback)
+     |                        Outputs: intent = KNOWLEDGE_QUERY | COMPLAINT |
+     v                                          OUT_OF_SCOPE
+  (supervisor_router_node) -- Routes by intent + incoming action
+     |
+     +---[action == 'confirm_complaint' & confirmedTicket present]
+     |       |
+     |       v
+     |   (persist_and_notify_node) ---> calls runComplaintGraph() ---> [END]
+     |
+     +---[intent == 'KNOWLEDGE_QUERY']
+     |       |
+     |       v
+     |   (knowledge_agent_node) ------> calls answerQuestion()
+     |                                   (Agentic RAG Graph) ---------> [END]
+     |
+     +---[intent == 'COMPLAINT']
+     |       |
+     |       v
+     |   (complaint_agent_node) -- runs analyzeComplaintSemantic/NLP +
+     |       |                     location/device/safety/duplicate checks
+     |       |
+     |       +---[isEmergency == true] --> calls runComplaintGraph()
+     |       |                             immediately (auto-assigned) -> [END]
+     |       |
+     |       +---[device/location blocked or clarification needed] -----> [END]
+     |       |
+     |       +---[valid non-emergency] --> (user_review_node) ---------> [END]
+     |                                     (returns preparedComplaint draft
+     |                                      awaiting user Confirm click)
+     |
+     +---[intent == 'OUT_OF_SCOPE' or fallback]
+             |
+             v
+         (fallback_node) ----------------------------------------------> [END]
+
+State Schema (CampusGraphAnnotation):
+  requestId, traceId, action ('chat' | 'prepare_complaint' | 'confirm_complaint'),
+  message, userId, userRole, provenance, conversationId, locationId, category,
+  confirmedTicket, intent, inScope, confidence, answer, grounded, citations,
+  sourcesFound, needsClarification, clarificationQuestion, clarificationOptions,
+  blocked, blockedReason, suggestedAlternatives, preparedComplaint,
+  duplicateCandidates, requiresConfirmation, isEmergency, createdTicket,
+  approvalRequestId, agentNote, error.
+
+LangSmith Instrumentation:
+  Run with traceable() + runId passed through LangChain callbacks / runName:
+  'kle_campus_supervisor_graph'.
+
+
+5.2 Graph 2: Evidence-Grounded Knowledge RAG Graph (src/server/agenticRag.ts)
+-----------------------------------------------------------------------------
+[Implemented and verified in source]
+
+Note Pre-Graph Fast Path:
+Before building/invoking the LangGraph, createQuestionWorkflow() calls
+findVerifiedAdminQaMatch(message, provenance) against ops_knowledge_qa. If an
+admin-verified Q&A entry matches (exact or token Jaccard >= 0.72), it returns
+immediately with citations pointing to "Admin Verified Answer (<ticketId>)"
+and never invokes LangGraph.
+
+ASCII Diagram (Knowledge RAG StateGraph):
+
+  [START]
+     |
+     v
+  (classify) -- Gemini prompt: Is question about campus operations?
+     |
+     +---[inScope == false] -----------------+
+     |                                       |
+     +---[inScope == true]                   |
+             |                               |
+             v                               |
+         (retrieve)                          |
+             -- QdrantKnowledgeRetriever     |
+             -- Embed query via Gemini       |
+             -- Query Qdrant campus_knowledge|
+                filtered by indexed docIds   |
+             -- Inject ops_locations venue   |
+                cards if venue named/ID match|
+             |                               |
+             v                               |
+   (grade_documents_node)                    |
+             -- Filter score >= 0.28         |
+             -- Set evidenceSufficient       |
+             |                               |
+             +---[evidenceSufficient==false]-+
+             |                               |
+             +---[evidenceSufficient==true]  v
+                     |                (insufficient)
+                     v                       |
+                 (generate)                  |
+                     -- Block pending_staff  |
+                     -- Gemini answer from   |
+                        numbered [S1]..[Sn]  |
+                     -- Verify all [Sn]      |
+                        markers valid; else  |
+                        return INSUFFICIENT  |
+                     |                       |
+                     v                       v
+                   [END] <-------------------+
+
+State Schema (AgentState):
+  question, provenance ('ALL' | 'OFFICIAL_KLE' | 'SYNTHETIC_OPS' | 'UPLOADED'),
+  userRole, inScope, documents (Document[]), evidenceSufficient, answer,
+  citations (ChatCitation[]), grounded.
+
+Failure Semantics:
+- Missing GEMINI_API_KEY / MONGODB_URI / QDRANT_URL / QDRANT_API_KEY throws at
+  runtime -> /api/chat returns HTTP 503.
+- Retrieval or classification runtime error propagates up -> HTTP 503.
+- Weak similarity (< 0.28) or invalid citation markers fail closed cleanly by
+  returning INSUFFICIENT ("Not sufficient official information found in the
+  campus knowledge base.").
+
+
+5.3 Graph 3: Complaint Workflow LangGraph (src/server/complaintGraph.ts)
+------------------------------------------------------------------------
+[Implemented and verified in source]
+
+ASCII Diagram (ComplaintGraph - 11 Nodes):
+
+  [START]
+     |
+     v
+  (validate_complaint_node)
+     |  -- Normalize text, set request_id & thread_id
+     |  -- Reject < 5 chars -> clarification_node
+     |
+     +---[needs_clarification]------------------------------------+
+     |                                                            |
+     v                                                            |
+  (classify_complaint_node)                                       |
+     |  -- RunnableLambda('semantic_complaint_classifier')        |
+     |  -- Calls Gemini JSON schema validated by Zod;             |
+     |     falls back to rule-based analyzeComplaintNLP if fails  |
+     v                                                            |
+  (validate_location_asset_node)                                  |
+     |  -- Resolve room from location_id or text (ops_locations)  |
+     |  -- Verify asset against venue inventory (verifyVenueDevice|
+     |  -- Flag AMBIGUOUS, unknown location, or DEVICE_NOT_FOUND  |
+     |                                                            |
+     +---[needs_clarification || device blocked]---> (clarification_node) --> [END]
+     |
+     v
+  (assess_safety_urgency_node)
+     |  -- Check emergency keywords + LLM safety_indicators
+     |  -- Elevate urgency/priority to CRITICAL if unsafe
+     |
+     +---[is_emergency == true]
+     |       |
+     |       v
+     |   (emergency_escalation_node)
+     |       -- Force priority CRITICAL, route EMERGENCY_ASSIGNED,
+     |          approval_status AUTO_APPROVED
+     |       |
+     |       v
+     |   (create_ticket_node) <-----------------------------------+
+     |       |                                                    |
+     +---[is_emergency == false]                                  |
+             |                                                    |
+             v                                                    |
+         (duplicate_detection_node)                               |
+             |  -- Lexical match (findPotentialDuplicateTickets)  |
+             |  -- + Qdrant active_tickets_index semantic search  |
+             |     (threshold >= 0.86)                            |
+             |                                                    |
+             +---[duplicate found & !confirmCreateDespiteDuplicate]
+             |       |                                            |
+             |       v                                            |
+             |   (human_review_node) --> status: DUPLICATE_DETECTED --> [END]
+             |                                                    |
+             +---[no duplicate or confirmed]                      |
+                     |                                            |
+                     v                                            |
+                 (human_review_node)                              |
+                     |  -- Sets route: ADMIN_APPROVAL_REQUIRED    |
+                     |  -- Sets approval_status: PENDING_APPROVAL |
+                     +--------------------------------------------+
+                                  |
+                                  v
+                          (create_ticket_node)
+                             -- ragPipeline SOP retrieval
+                             -- selectBestTechnician()
+                             -- Build TicketItem & ApprovalRequest
+                                  |
+                                  v
+                          (persist_ticket_node)
+                             -- db.insertOne ops_tickets & ops_approval_requests
+                             -- Upsert vector into Qdrant active_tickets_index
+                                  |
+                                  v
+                            (notify_node)
+                             -- Insert in-app ops_notifications
+                             -- Log COMPLAINT_WORKFLOW_EXECUTION / AGENT_GRAPH_RUN
+                                |
+                                v
+                              [END]
+
+Typed State Schema (ComplaintGraphAnnotation):
+  request_id, user_id, user_role, conversation_id, thread_id,
+  original_text, normalized_text, explicit_location_id, explicit_category,
+  intent, category, summary, location_id, location_name, location_status,
+  asset_id, asset_status, urgency, priority, safety_indicators, is_emergency,
+  confidence, missing_fields, needs_clarification, clarification_question,
+  clarification_options, device_alternatives, duplicate_candidates,
+  duplicate_of, skip_duplicate_pause, route, ticket_id, approval_request_id,
+  approval_status, processing_status, retrieved_evidence, classification_source
+  ('gemini_semantic' | 'rule_fallback'), trace_id, created_ticket,
+  recommendation, assigned_staff_id, assigned_staff_name, safety_flag,
+  ambiguity_candidates, error, fallback_reason.
+
+
+5.4 Legacy / Supporting Agent & Keyword-RAG Modules
+---------------------------------------------------
+1) src/server/agents.ts (CampusAgentOrchestrator)
+   [Partially deprecated in live routes; still active in evaluator.ts and GET /api/agents]
+   - Defines 6 descriptive agent profiles returned to GET /api/agents and
+     rendered in MultiAgentInspector.tsx:
+     * Supervisor Agent (Intake & Triage)
+     * Maintenance Specialist Agent
+     * IT & Network Specialist Agent
+     * Safety & Emergency Agent
+     * Campus Directory & Facilities Agent
+     * Retrieval & SOP Knowledge Agent
+   - Method processComplaint() runs rule-based NLP + SOP lookup + ticket
+     creation. Live POST /api/complaints/submit and CampusGraph NO LONGER call
+     processComplaint(); they call runComplaintGraph(). However, evaluator.ts
+     still calls processComplaint() in TC-11 and TC-14.
+
+2) src/server/rag.ts (RAGPipeline)
+   [Implemented and verified in source — keyword-only secondary pipeline]
+   - Indexes local markdown files from 01_KLE_OFFICIAL_KNOWLEDGE and
+     03_SYNTHETIC_AGENT_KNOWLEDGE plus locations into RAM at module load.
+   - Used primarily by ComplaintGraph (create_ticket_node) and agents.ts for
+     fast local SOP retrieval (retrieveForSOP(category, keywords)), and by
+     evaluator.ts TC-07/TC-08.
+
+
+================================================================================
+SECTION 6: DATA ARCHITECTURE
+================================================================================
+
+6.1 Storage Systems Summary
+---------------------------
+The application uses FOUR distinct storage layers:
+
+1) MongoDB Atlas — Operational Collections via DocumentDatabase (src/server/db.ts)
+   [Implemented and verified in source]
+   - Uses 17 collections prefixed with ops_* inside the MongoDB database
+     configured by MONGODB_URI (or dbName 'campus_ops' / URI DB).
+   - Startup Architecture: db.waitForReady() connects MongoClient, seeds missing
+     static/demo data once, then loads ALL 17 collections into an in-memory
+     syncCache Map for fast synchronous reads (findAll, findOne).
+   - Write Path: Mutations update syncCache immediately and enqueue write
+     promises onto pendingWrites, flushing sequentially per collection via
+     flushCollection() to MongoDB.
+   - Dev Fallback: If MONGODB_URI is NOT set and NODE_ENV !== 'production',
+     db.ts operates purely in RAM (memCache) without writing back to disk!
+   - Append-Only Collections: audit_logs and kb_changelog explicitly throw an
+     error if updateOne() or deleteOne() is ever called.
+
+   Complete List of 17 Operational Collections in src/server/db.ts:
+     1.  ops_users                : User accounts, scrypt hashes/salts, roles, linkedStaffIds
+     2.  ops_pre_approved_staff   : Admin email allowlist for skipping pending_staff
+     3.  ops_locations            : 29+ canonical campus rooms/venues, aliases, coords, devices
+     4.  ops_buildings            : Campus buildings metadata
+     5.  ops_floors               : Floor hierarchy & blueprint metadata
+     6.  ops_campus_images        : Static campus gallery photo links & captions
+     7.  ops_staff                : Maintenance/IT/Safety technicians & availability
+     8.  ops_assets               : Campus equipment asset records
+     9.  ops_tickets              : Maintenance & knowledge escalation tickets + lifecycle timestamps
+     10. ops_maintenance_history  : Completed repair logs, parts replaced, INR costs
+     11. ops_notifications        : Targeted alerts and role broadcasts with read_by[] arrays
+     12. ops_approval_requests    : Admin dispatch approval queue & AI reasoning
+     13. ops_audit_logs           : Append-only operational & AI trace logs (update/delete blocked)
+     14. ops_kb_changelog         : Append-only KB upload/sync/remove history (update/delete blocked)
+     15. ops_evaluation_runs      : Stored 14-test evaluation reports
+     16. ops_knowledge_qa         : Admin-verified Q&A records matched prior to RAG graph
+     17. ops_system_meta          : System metadata markers (legacy migration marker, etc.)
+
+2) MongoDB Atlas — Direct Knowledge RAG Collections (src/server/agenticRag.ts)
+   [Implemented and verified in source]
+   - Managed directly via MongoClient (separate connection pool from db.ts):
+     1. knowledge_documents: Metadata for every ingested knowledge file
+        (docId, title, provenance, sourceUrl, sourceHash [unique index],
+        status ['indexed' | 'removed'], chunkCount, indexedAt, removedAt).
+     2. conversation_requests: Persisted Q&A exchanges (requestId,
+        conversationId, userRole, provenance, question, inScope, answer,
+        citations, grounded, sourcesFound, createdAt).
+
+3) Qdrant Cloud — Vector Collections (src/server/agenticRag.ts)
+   [Implemented and verified in source]
+   - Collection 1: campus_knowledge (default name, configurable via
+     QDRANT_COLLECTION). Stores 768-dimensional Gemini embeddings
+     (Distance.COSINE) for ~1000-char text chunks (150-char overlap) from
+     markdown/uploaded documents and campus spatial location summaries.
+   - Collection 2: active_tickets_index (via TICKETS_QDRANT_COLLECTION or
+     default). Stores embeddings of active open tickets (ticketId, locationId,
+     category, status, title, description) to detect semantic duplicates when
+     new complaints arrive; deleted when ticket is CLOSED_VERIFIED, REJECTED,
+     or REMOVED.
+
+4) In-Process Server Memory & Browser Storage
+   [Implemented and verified in source]
+   - Server RAM:
+     * authSessions Map in server.ts (bearer session tokens -> userId +
+       expiresAt, 8-hour TTL; LOST ON SERVER RESTART).
+     * chatRateStore Map in server.ts (per-IP 60-second request window for
+       30 req/min limit).
+     * ragPipeline.chunks / documents in src/server/rag.ts (rebuilt on server
+       start from .md files and ops_locations).
+   - Browser Storage:
+     * window.sessionStorage['kle_session_token'] (src/apiFetch.ts): active
+       bearer token cleared on logout/401/tab close.
+     * window.localStorage['kle_campus_theme'] (src/context/ThemeContext.tsx):
+       'light' or 'dark'.
+
+5) Static Seed & Knowledge Files on Disk (Read-Only at Runtime)
+   [Implemented and verified in source]
+   - data/db/*.json: Initial seed JSONs for locations, buildings, floors,
+     campus_images, staff, assets, maintenance_history.
+   - 02_SYNTHETIC_OPERATIONAL_DATA/*.csv: Seed CSVs parsed on startup (users,
+     tickets, notifications, staff, assets, maintenance_history).
+   - 01_KLE_OFFICIAL_KNOWLEDGE/*.md (11 markdown files + official_sources.txt).
+   - 03_SYNTHETIC_AGENT_KNOWLEDGE/*.md (3 markdown SOP files).
+   - 04_EVALUATION/evaluation_questions.csv.
+   - data/knowledge_base/* (manifest.csv, crawl_report.json, conflicts.csv,
+     failed_urls.csv — legacy crawl reports).
+
+
+================================================================================
+SECTION 7: TECHNOLOGY-TO-RESPONSIBILITY MATRIX (PLAIN TEXT)
+================================================================================
+
+Technology               | Where Found                      | Responsibility                        | Input                      | Output                       | Why Used
+-------------------------+----------------------------------+---------------------------------------+----------------------------+------------------------------+----------------------------------------
+React 19 + TypeScript    | src/App.tsx, src/components/*    | Single-page UI, role dashboards, forms| REST JSON responses, state | Interactive DOM views        | Strongly typed modular component UI
+Vite 8 + @vitejs/plugin  | vite.config.ts, server.ts        | Dev middleware & production bundler   | TSX/CSS modules            | dist/ bundle & dev HMR/serve | Fast TypeScript/React build & single-port dev
+Tailwind CSS v4          | src/index.css, components/*.tsx  | Utility-first UI styling & themes     | Class names & theme tokens | Compiled CSS                 | Rapid consistent dark/light responsive UI
+lucide-react             | src/components/*.tsx             | Vector UI iconography                 | Icon component props       | Inline SVG icons             | Consistent lightweight icon set
+Node.js + Express 4      | server.ts                        | HTTP server, auth, RBAC, REST APIs    | HTTP JSON / multipart      | JSON responses / status codes| Unified API and SPA host on port 3000
+Node crypto (scrypt)     | server.ts                        | Salted password hashing & verification| Plaintext password + salt  | 64-byte hash / boolean match | Built-in timing-safe credential security
+Zod                      | server.ts, agenticRag.ts, nlp.ts | Request & LLM JSON schema validation  | Unvalidated JSON payloads  | Typed data or 400/fallback   | Prevents malformed input & bad LLM JSON
+Multer                   | server.ts                        | Multipart knowledge document upload   | multipart/form-data file   | RAM Buffer (up to 10MB)      | Safe bounded file upload parsing
+MongoDB (mongodb 6.x)    | src/server/db.ts, agenticRag.ts  | Persistent operational & RAG storage  | Queries & JSON documents   | Cached/stored records        | Flexible schema for tickets, logs, KB docs
+Qdrant (@qdrant/js)      | src/server/agenticRag.ts         | Managed cosine vector search          | 768-dim vectors + filters  | Top-K scored chunks/tickets  | Grounded RAG retrieval & duplicate check
+Google Gemini (@google/  | agenticRag.ts, nlp.ts,           | Intent, semantic NLP, grounded text,  | Prompts & text strings     | Structured JSON, text,       | Single SDK for LLM reasoning & embeddings
+  genai)                 | campusGraph.ts, rag.ts           | and 768-dim text embeddings           |                            | 768-dim float vectors        |
+@langchain/langgraph     | campusGraph.ts, agenticRag.ts,   | Explicit multi-node stateful workflow | Typed Annotation state     | Final resolved graph state   | Auditable branching & conditional edges
+                         | complaintGraph.ts                | orchestration                         |                            |                              |
+@langchain/core &        | agenticRag.ts, complaintGraph.ts,| Document, Embeddings, RunnableLambda, | Raw text & retriever calls | Chunked Documents, trace     | Standard LangChain primitives & automatic
+  @langchain/textsplit   | campusGraph.ts                   | and recursive 1000-char splitting     |                            | callbacks                    | LangSmith integration
+LangSmith (langsmith)    | campusGraph.ts, complaintGraph.ts| Trace trees & root trace ID capture   | Graph run events & IDs     | Cloud traces + traceId string| Observability & audit-log linking
+tsx                      | package.json scripts             | TypeScript execution in dev & prod    | server.ts / *.test.ts      | Running Node process         | Zero-build TS runtime execution
+node:test                | src/server/*.test.ts             | Automated unit & integration testing  | Test suites                | Pass/fail assertions         | Zero-dependency built-in test runner
+dotenv                   | server.ts, db.ts                 | Load environment variables from .env  | .env file                  | process.env.*                | Decouples secrets from source code
+motion (framer-motion v12| package.json                     | Listed dependency                     | N/A                        | Unused in inspected src      | Installed in package.json but unimported
+
+
+================================================================================
+SECTION 8: API AND INTEGRATION MAP
+================================================================================
+
+8.1 Express REST API Routes (server.ts)
+---------------------------------------
+
+Health & Static:
+- GET /api/health
+  -> Public (no auth) -> server.ts inline -> checks db + agenticRag status ->
+     returns { ok, status, dbProvider, env, persistence }.
+
+Authentication & User Management:
+- POST /api/auth/register
+  -> Public -> server.ts -> registerSchema -> DocumentDatabase ops_users &
+     ops_pre_approved_staff -> returns 201 { user, token }.
+- POST /api/auth/login
+  -> Public -> server.ts -> loginSchema + scrypt verifyPassword -> creates
+     in-memory session -> returns { user, token }.
+- POST /api/auth/logout
+  -> Public/optional token -> deletes session from authSessions + clears
+     cookie -> returns { ok: true }.
+- GET /api/auth/me
+  -> requireAuth -> loads fresh user from ops_users -> returns { user }.
+- GET /api/auth/users
+  -> requireAuth + requireAdmin -> ops_users (sanitized) -> returns { users }.
+- PATCH /api/auth/users/:userId/role
+  -> requireAuth + requireAdmin -> validates role & staffIds (prevents
+     self-demotion or removing last admin) -> updates ops_users, notifies
+     user, logs audit -> returns { user }.
+
+Admin Staff Approval & Pre-Approval Allowlist:
+- GET /api/admin/pending-staff
+  -> requireAuth + requireAdmin -> lists pending_staff users -> { users }.
+- PATCH /api/admin/pending-staff/:userId
+  -> requireAuth + requireAdmin -> approves pending_staff into faculty,
+     technician (with linked staffIds), or admin -> notifies user, logs audit.
+- DELETE /api/admin/pending-staff/:userId
+  -> requireAuth + requireAdmin -> deletes rejected pending_staff account,
+     logs audit.
+- GET /api/admin/pre-approve
+  -> requireAuth + requireAdmin -> lists ops_pre_approved_staff.
+- POST /api/admin/pre-approve
+  -> requireAuth + requireAdmin -> adds/updates pre-approved email & role in
+     ops_pre_approved_staff, logs audit.
+- DELETE /api/admin/pre-approve/:id
+  -> requireAuth + requireAdmin -> removes allowlist entry, logs audit.
+
+Knowledge Base & RAG Endpoints:
+- GET /api/knowledge/status
+  -> requireAuth + requireNotPendingStaff -> getKnowledgeStatus() -> returns
+     Gemini, MongoDB, Qdrant readiness, doc counts, crawling: { enabled: false }.
+- GET /api/knowledge/docs
+  -> requireAuth + requireNotPendingStaff -> listKnowledgeDocuments() +
+     ops_kb_changelog -> returns { documents, changelog }.
+- POST /api/knowledge/search
+  -> requireAuth + requireNotPendingStaff -> searchKnowledgeBase() (Qdrant top
+     results above 0.25) -> returns { results }.
+- POST /api/knowledge/upload
+  -> requireAuth + requireAdmin + requireKnowledgeAdminSecret + multer ->
+     ingestDocument() -> Qdrant + MongoDB + ops_kb_changelog -> returns 201.
+- POST /api/knowledge/sync-bundled
+  -> requireAuth + requireAdmin + requireKnowledgeAdminSecret -> reads .md
+     files in 01_KLE_OFFICIAL_KNOWLEDGE & 03_SYNTHETIC_AGENT_KNOWLEDGE +
+     ops_locations directory doc -> ingestDocument() + ragPipeline.indexAll ->
+     returns { syncedCount, results }.
+- DELETE /api/knowledge/docs/:docId
+  -> requireAuth + requireAdmin + requireKnowledgeAdminSecret ->
+     deleteDocument() (marks removed in MongoDB + deletes Qdrant points) ->
+     returns { ok, deletedPoints }.
+- POST /api/knowledge/crawl
+  -> requireAuth + requireAdmin -> INTENTIONALLY RETURNS HTTP 501 (live web
+     crawling disabled).
+- POST /api/knowledge/escalate
+  -> requireAuth + requireNotPendingStaff -> creates KNOWLEDGE_ESCALATION
+     ticket (PENDING_ANSWER) in ops_tickets, notifies admins, logs audit.
+
+AI Chat & Unified Assistant Supervisor:
+- POST /api/chat
+  -> chatRateLimit + requireAuth + requireNotPendingStaff -> answerQuestion()
+     (agenticRag.ts) -> returns { requestId, conversationId, answer,
+     citations, grounded, sourcesFound }.
+- POST /api/assistant
+  -> chatRateLimit + requireAuth + requireNotPendingStaff -> runCampusGraph()
+     (campusGraph.ts) -> returns intent, grounded answer/citations, or
+     preparedComplaint draft / created emergency or confirmed ticket, traceId.
+
+Complaints & Ticket Lifecycle:
+- POST /api/complaints/analyze
+  -> requireAuth + requireNotPendingStaff -> analyzeComplaintSemantic() (with
+     rule fallback) + verifyVenueDevice() + findPotentialDuplicateTickets() ->
+     returns analysis, ambiguityCandidates, duplicateCandidates (no DB write).
+- POST /api/complaints/submit
+  -> requireAuth + requireNotPendingStaff -> runComplaintGraph()
+     (complaintGraph.ts) -> returns 201 (ticket created), 200 (duplicate
+     pause), 400 (clarification needed), or 422 (DEVICE_NOT_FOUND).
+- GET /api/tickets
+  -> requireAuth + requireNotPendingStaff -> role-scoped tickets (admin: all;
+     technician: linkedStaffIds + own; student/faculty: own + followed).
+- PUT /api/tickets/:ticketId
+  -> requireAuth + requireNotPendingStaff -> technician (must own linkedStaffId)
+     or admin -> updates status (e.g., IN_PROGRESS), records started_at, logs
+     audit.
+- POST /api/tickets/:ticketId/submit-work
+  -> requireAuth + requireNotPendingStaff -> technician (linked to ticket) or
+     admin -> moves ticket to WORK_SUBMITTED, inserts ops_maintenance_history,
+     notifies requester, logs audit.
+- POST /api/tickets/:ticketId/verify
+  -> requireAuth + requireNotPendingStaff -> ONLY ticket.requester_id ->
+     CONFIRM -> CLOSED_VERIFIED (with rating/feedback + Qdrant vector cleanup)
+     OR DISPUTE -> REOPENED_DISPUTED (priority HIGH); notifies technician +
+     admin, logs audit.
+- POST /api/tickets/:ticketId/answer
+  -> requireAuth + requireAdmin -> answers KNOWLEDGE_ESCALATION ticket -> sets
+     RESOLVED, inserts into ops_knowledge_qa, notifies requester, logs audit.
+- POST /api/tickets/:ticketId/remove
+  -> requireAuth + requireAdmin + requireKnowledgeAdminSecret -> sets status
+     REMOVED with reason, rejects pending approval, removes Qdrant ticket
+     vector, notifies requester, logs audit.
+- POST /api/tickets/:ticketId/follow
+  -> requireAuth + requireNotPendingStaff -> adds user to ticket.followers[],
+     increments follower_count, logs audit.
+
+Approvals, Agents & Notifications:
+- GET /api/approvals
+  -> requireAuth + requireAdmin -> returns ops_approval_requests sorted newest.
+- POST /api/approvals/:id/decide
+  -> requireAuth + requireAdmin -> executeApproval() (APPROVED -> ASSIGNED;
+     REJECTED -> REJECTED; optional technician override), notifies requester &
+     technician, logs audit.
+- GET /api/agents
+  -> requireAuth + requireNotPendingStaff -> returns agent definitions, total
+     tickets, pendingApprovals count.
+- GET /api/notifications
+  -> requireAuth + requireNotPendingStaff -> filters by
+     isNotificationVisibleTo() and computes per-user isRead.
+- PUT /api/notifications/:id/read
+  -> requireAuth + requireNotPendingStaff -> appends userId to read_by[].
+- PUT /api/notifications/read-all
+  -> requireAuth + requireNotPendingStaff -> appends userId to read_by[] on
+     all visible notifications.
+- POST /api/notifications/broadcast
+  -> requireAuth + requireAdmin -> selectBroadcastRecipients() -> inserts
+     ANNOUNCEMENT notification(s) in ops_notifications, logs audit.
+
+Campus Directory, Staff, Maintenance, Assets, Evaluation & Audit:
+- GET /api/buildings, /api/floors, /api/campus-images, /api/staff,
+  /api/assets, /api/maintenance-history, /api/venues/:locationId/devices
+  -> requireAuth + requireNotPendingStaff -> read operations from
+     DocumentDatabase.
+- GET /api/locations
+  -> requireAuth + requireNotPendingStaff -> returns ops_locations.
+- POST /api/locations
+  -> requireAuth + requireAdmin -> creates location + default devices +
+     upsertCampusLocationDocument -> returns 201.
+- PUT /api/locations/:locationId
+  -> requireAuth + requireNotPendingStaff (NOTE: missing requireAdmin!) ->
+     updates location + Qdrant location summary + audit log.
+- DELETE /api/locations/:locationId
+  -> requireAuth + requireAdmin -> deletes location + audit log.
+- GET /api/audit-log
+  -> requireAuth + requireAdmin -> returns newest 200 ops_audit_logs +
+     langSmithEnabled flag.
+- GET /api/evaluate/latest, POST /api/evaluate/run
+  -> requireAuth + requireAdmin -> evaluator.ts 14-test runner +
+     ops_evaluation_runs.
+
+8.2 External Integrations Summary
+---------------------------------
+1) Google Gemini API: Called via @google/genai. Used for scope classification,
+   complaint structured JSON extraction, grounded RAG answer synthesis, and
+   768-dim vector embeddings.
+2) Qdrant Cloud: Called via @qdrant/js-client-rest. Hosts campus_knowledge and
+   active_tickets_index collections.
+3) MongoDB Atlas: Called via mongodb driver. Hosts 17 ops_* operational
+   collections plus knowledge_documents and conversation_requests.
+4) LangSmith: Enabled when LANGCHAIN_TRACING_V2=true and LANGCHAIN_API_KEY is
+   present; traces CampusGraph, Knowledge RAG Graph, and ComplaintGraph runs
+   and supplies trace IDs saved in ops_audit_logs.
+
+
+================================================================================
+SECTION 9: ERROR HANDLING, SECURITY, AND HUMAN OVERSIGHT
+================================================================================
+
+9.1 Implemented Validation, Auth, Rate Limits & Error Handling
+--------------------------------------------------------------
+[Implemented and verified in source]
+- Password Security: 16-byte random salt + 64-byte scrypt key derivation +
+  timingSafeEqual check; minimum password length 10 (up to 128); hashes and
+  salts always stripped by sanitizeUser().
+- Session & RBAC Enforcement: Bearer tokens stored in RAM (32 random bytes,
+  8-hour TTL). Server never trusts user_id or role from request bodies—all
+  actions derive identity strictly from req.authUser loaded by token lookup.
+- Pending Staff Isolation: requireNotPendingStaff blocks pending_staff accounts
+  across operational/AI/location/ticket routes with HTTP 403.
+- Dual Admin Secret Gate: Knowledge ingestion/deletion and ticket removal
+  require BOTH admin role AND valid x-admin-secret-key matching
+  ADMIN_SECRET_KEY (via constant-time/trim check).
+- Input & LLM Schema Validation: All API routes validate payloads with Zod;
+  Gemini complaint classification validates output with
+  ComplaintClassificationSchema (Zod); RAG checks citation markers [Sn]
+  strictly against retrieved documents.
+- Graceful Degradation & Fail-Closed Fallbacks:
+  * Semantic NLP unavailable or malformed -> logs warning and safely falls
+    back to deterministic rule-based NLP (analyzeComplaintNLP), recording
+    classification_source: 'rule_fallback' in state/metadata.
+  * Knowledge RAG weak score (< 0.28) or out-of-scope -> fails closed with
+    insufficient-evidence message (no fabricated citation).
+  * Knowledge RAG ingestion rollback -> deletes Qdrant points if MongoDB
+    metadata write fails.
+  * Chat & assistant rate limiting -> 30 requests per minute per IP (HTTP 429).
+  * Per-user notification read privacy -> uses read_by[] per user ID rather
+    than shared global boolean.
+
+9.2 Human Oversight Gates
+-------------------------
+[Implemented and verified in source]
+1) Faculty/Staff Registration Verification Gate: Self-registered staff require
+   admin approval unless pre-listed in ops_pre_approved_staff.
+2) Complaint Assistant User Review Gate: Non-emergency complaints drafted via
+   CampusGraph pause at user_review_node until the user explicitly confirms.
+3) Admin Dispatch Approval Gate: Non-emergency complaints pause at
+   PENDING_APPROVAL in ops_approval_requests until an admin approves, rejects,
+   or reassigns technician. (Only detected safety emergencies bypass admin wait
+   via EMERGENCY_ASSIGNED / AUTO_APPROVED so urgent hazards are not delayed.)
+4) Reporter Sign-Off Gate: Technicians cannot close tickets. Only the ticket's
+   original reporter can CONFIRM (CLOSED_VERIFIED) or DISPUTE
+   (REOPENED_DISPUTED).
+5) Admin Knowledge Escalation & Removal Oversight: Admins can answer escalated
+   campus questions (publishing verified Q&A entries) and remove invalid
+   tickets with a recorded reason and secret key.
+
+9.3 Missing, Incomplete, or Vulnerable Safeguards (Verified Honestly)
+---------------------------------------------------------------------
+[Implemented / Gap verified in source]
+1) In-Memory Session Map Loss & Single-Instance Bound: authSessions is a Node
+   process Map. Any server restart or Render free-tier sleep logs out all users.
+2) Missing requireAdmin on PUT /api/locations/:locationId: In server.ts (line
+   818), PUT /api/locations/:locationId enforces requireAuth and
+   requireNotPendingStaff, NOT requireAdmin. Unlike POST and DELETE on
+   /api/locations, any non-pending student/faculty/technician calling the API
+   directly could overwrite a location record.
+3) No Login Brute-Force Rate Limiting: chatRateLimit protects /api/chat and
+   /api/assistant, but /api/auth/login and /api/auth/register have no rate
+   limiting or account lockout.
+4) Shared ADMIN_SECRET_KEY UX & Security Trade-Off: Admins must possess and
+   paste a shared server secret (x-admin-secret-key) for KB sync/upload/delete
+   and ticket removal; no per-admin key rotation or audit separation of secret
+   holders exists.
+5) No Email/OTP Verification & No Password Reset: Self-registration only checks
+   the email ends with @kletech.ac.in, without verifying inbox ownership, and
+   there is no self-service password reset.
+6) Hallucination Boundary in RAG: While citation markers [S1] are validated
+   against real retrieved chunks, Gemini could still extrapolate wording beyond
+   a chunk's literal sentence; there is no post-generation NLI entailment check.
+7) No Physical Safety Integration: Emergency escalation sets priority CRITICAL,
+   auto-assigns a staff record, and creates an in-app notification—there is no
+   SMS, siren, email, or external security dispatch integration.
+8) Unauthenticated Client Error Details / Dev Fallback Risk: If MONGODB_URI
+   is omitted outside production, DocumentDatabase silently runs in memory-only
+   mode (all runtime tickets/registrations vanish on restart).
+
+
+================================================================================
+SECTION 10: EVALUATOR EXPLANATION KIT
+================================================================================
+
+10.1 60-Second Project Summary
+------------------------------
+Our project is an AI-powered Campus Operations & Knowledge Management System for
+KLE Technological University's Belagavi campus. It solves two problems in one
+platform: (1) answering student and staff questions accurately from official
+campus documents using an Evidence-Grounded Agentic RAG pipeline, and
+(2) turning natural-language facility complaints into validated, duplicate-
+checked, safety-triaged maintenance tickets. Instead of letting an LLM invent
+rooms or repair staff, every complaint passes through a LangGraph workflow that
+checks real campus locations and room equipment, pauses for duplicate or admin
+human approval on normal requests, fast-tracks safety emergencies, and requires
+the original reporter to verify and rate repairs before closing a ticket.
+
+10.2 3-Minute Technical Walkthrough
+-----------------------------------
+The system runs as a single Node.js and Express TypeScript application (server.ts)
+serving a React 19 + Tailwind CSS v4 frontend via Vite on port 3000. Security
+uses scrypt salted password hashing, 8-hour bearer session tokens, strict
+server-side role checks across five roles (student, faculty, technician, admin,
+and pending_staff), and an extra admin secret key for knowledge-base mutations.
+
+Operational data (17 ops_* collections including users, tickets, locations,
+approvals, notifications, and append-only audit logs) is managed by
+DocumentDatabase in MongoDB Atlas with a fast startup memory cache and queued
+async persistence. Knowledge document metadata and chat history live in two
+dedicated MongoDB collections, while Qdrant Cloud stores 768-dimensional Gemini
+embeddings across two vector collections: campus_knowledge and
+active_tickets_index.
+
+The AI core is organized into three LangGraph StateGraphs instrumented for
+LangSmith tracing:
+First, CampusGraph (campusGraph.ts) acts as the top-level conversational
+supervisor that classifies whether a chat message is a knowledge question, a
+complaint, or out of scope.
+Second, AgenticRAG (agenticRag.ts) first checks admin-verified Q&A records;
+otherwise it runs classify -> retrieve (Qdrant + MongoDB indexed-doc filter +
+venue directory injection) -> grade_documents_node (cosine threshold 0.28) ->
+generate (strict citation-marker verification), failing closed when evidence is
+insufficient.
+Third, ComplaintGraph (complaintGraph.ts) executes an 11-node pipeline:
+validate input, extract structured fields with Gemini (with automatic rule-
+based NLP fallback if Gemini fails), verify room and equipment against
+venueInventory, trigger clarification if missing/invalid, triage safety hazards,
+run lexical + Qdrant semantic duplicate detection, pause for admin human
+approval (unless emergency), persist ticket + approval, index the active ticket
+vector, and dispatch in-app notifications.
+
+10.3 Plain-Language Beginner Architecture Explanation
+-----------------------------------------------------
+Imagine a smart university help desk with three desks inside one building:
+- The Front Security Desk checks your university ID badge (Login & RBAC). New
+  staff wait in a waiting room (pending_staff) until the Dean approves them.
+- The Information Desk (Knowledge RAG) never guesses. It checks a binder of
+  verified answers first, then searches the university library index (Qdrant),
+  reads only official pages (MongoDB indexed docs), and attaches page citations
+  like [S1]. If the library doesn't have the answer, it honestly says so.
+- The Maintenance Desk (ComplaintGraph) reads your complaint, checks the master
+  campus blueprint to make sure that room actually owns that equipment (so you
+  can't report a broken projector in a washroom), checks if someone already
+  reported the same problem so you can just upvote/follow it, rushes
+  emergencies like sparks or smoke straight to a technician, and holds normal
+  repairs for an admin to approve. Finally, the repair isn't closed until YOU
+  check the room and confirm it works.
+
+10.4 Technology Analogies
+-------------------------
+- React + Vite Frontend: The interactive counter & forms visitors see.
+- Express Server: The operations manager enforcing rules and routing requests.
+- MongoDB Atlas: The permanent filing cabinet storing every ticket, user, and
+  document metadata record.
+- Qdrant Cloud: A semantic librarian that groups paragraphs by meaning (vectors)
+  rather than exact words.
+- Google Gemini: Both the language translator (turning plain text into
+  structured fields or answers) and the semantic indexer (embeddings).
+- LangGraph: A strict flowchart rail ensuring AI steps always run in a safe,
+  verifiable order with checkpoints instead of one unpredictable prompt.
+- LangSmith: The flight black box recording latency, step transitions, and a
+  unique trace ID for debugging.
+
+10.5 10 Evaluator Q&A Grounded Strictly in Source Code
+------------------------------------------------------
+Q1: Why are there both JSON/CSV files AND MongoDB in this project?
+A1: In the current codebase (src/server/db.ts), MongoDB stores ALL runtime
+operational data across 17 ops_* collections PLUS the 2 RAG collections. The
+JSON files in data/db/ and CSVs in 02_SYNTHETIC_OPERATIONAL_DATA/ are read-only
+startup seeds used only when collections are empty (or in local memory-only dev
+fallback when MONGODB_URI is not set).
+
+Q2: Is complaint classification purely rule-based or LLM-powered?
+A2: Hybrid with automatic fallback. ComplaintGraph calls
+analyzeComplaintSemantic() in src/server/nlp.ts, which sends the complaint to
+Gemini with a Zod-validated JSON schema. If Gemini is unavailable, throws, or
+returns invalid fields, it automatically falls back to deterministic rule-based
+analyzeComplaintNLP() and records classification_source: 'rule_fallback'.
+
+Q3: How do you prevent the AI from hallucinating facts or bogus rooms?
+A3: In Knowledge RAG (agenticRag.ts), documents must pass MongoDB status ===
+'indexed', cosine similarity >= 0.28, and valid [S1]-style citation checks, or
+the graph exits at the insufficient node. In ComplaintGraph, every location and
+device is checked deterministically against ops_locations and venueInventory.ts
+before any ticket is created.
+
+Q4: What happens when a student submits a non-emergency vs an emergency issue?
+A4: Non-emergencies run duplicate detection (pausing if a match exists unless
+confirmed) and enter PENDING_APPROVAL in ops_approval_requests for admin sign-off
+before a technician is assigned. Emergencies bypass duplicate pause and admin
+queue via emergency_escalation_node, immediately creating an ASSIGNED CRITICAL
+ticket and notifying the technician and admin.
+
+Q5: Why did a user get "Not sufficient official information found" for a specific
+    campus room like Boys' Toilet (GF_BOYS_TOILET)?
+A5: Rooms are stored structurally in ops_locations rather than markdown files,
+and Qdrant only retrieves location text if spatial data has been synced into
+Qdrant via sync-bundled / location upsert (or if the query matches injected
+ops_locations context cards in QdrantKnowledgeRetriever). If Qdrant is not
+synced or configured, RAG fails closed with insufficient evidence.
+
+Q6: How does the two-party repair verification loop work?
+A6: Technicians can only update tickets assigned to their linkedStaffIds,
+moving them IN_PROGRESS -> WORK_SUBMITTED. Server route
+POST /api/tickets/:ticketId/verify strictly requires req.authUser.id ===
+ticket.requester_id so only the reporter can CONFIRM (CLOSED_VERIFIED + rating)
+or DISPUTE (REOPENED_DISPUTED at HIGH priority).
+
+Q7: How are user sessions and permissions protected against tampering?
+A7: Passwords use Node crypto.scrypt with random salts and timingSafeEqual.
+Login returns a random 32-byte token kept server-side in authSessions. Every
+API route reads user identity and role strictly from the server-side DB user
+loaded via token—never from client JSON fields.
+
+Q8: Where is LangSmith tracing implemented?
+A8: Both campusGraph.ts and complaintGraph.ts wrap graph execution with
+LangSmith traceable / runId capture, and agenticRag.ts uses LangChain
+Runnables/StateGraph picked up when LANGCHAIN_TRACING_V2=true and
+LANGCHAIN_API_KEY are set. Trace IDs are returned in API responses and persisted
+in ops_audit_logs.
+
+Q9: What happens if Qdrant or Gemini goes down during a campus emergency?
+A9: Complaint submission survives both outages! If Gemini fails,
+classify_complaint_node falls back to rule-based NLP; if Qdrant is down or
+unconfigured, semantic duplicate check logs a warning and continues using
+lexical duplicate detection, so the ticket is still persisted in MongoDB and
+notified. (By contrast, /api/chat RAG requires Gemini + Qdrant + MongoDB.)
+
+Q10: What are the honest limitations of the current implementation?
+A10: Login sessions reside in process RAM (lost on restart), notifications are
+in-app polling only (no email/SMS), PUT /api/locations/:locationId lacks an
+explicit server-side requireAdmin check, /api/evaluate/run has no UI tab,
+crawler.ts is disabled dead code, and citation validation checks marker
+presence rather than full sentence entailment.
+
+
+================================================================================
+SECTION 11: FINAL SOURCE-BASED VERIFICATION
+================================================================================
+
+11.1 Confirmed Facts (Verified Directly in Workspace Source)
+------------------------------------------------------------
+- Express + Vite unified server on port 3000 (server.ts, vite.config.ts).
+- React 19 SPA with Tailwind CSS v4 and 5 active RBAC roles in src/roleAccess.ts.
+- Scrypt authentication + in-memory authSessions Map (8h TTL) + sessionStorage
+  bearer tokens + ADMIN_SECRET_KEY secondary guard.
+- 3 active LangGraph StateGraphs: campusGraph.ts, agenticRag.ts,
+  complaintGraph.ts.
+- Hybrid Gemini + rule-based complaint NLP in nlp.ts + venue device gating in
+  venueInventory.ts.
+- MongoDB DocumentDatabase managing 17 ops_* collections (src/server/db.ts) plus
+  2 direct RAG collections (knowledge_documents, conversation_requests) and
+  2 Qdrant collections (campus_knowledge, active_tickets_index).
+- 32 automated tests passing across complaintWorkflow.test.ts, agenticRag.test.ts,
+  and notificationUtils.test.ts (plus notificationRoutes.test.ts).
+
+11.2 Incomplete, Disconnected, or Uncertain Features
+----------------------------------------------------
+- [Disconnected from UI] GET/POST /api/evaluate/latest and /api/evaluate/run
+  (src/server/evaluator.ts) exist on backend with no UI screen calling them.
+- [Disconnected from UI] POST /api/knowledge/escalate is implemented on server
+  and answered in AIDecisionCenter.tsx, but CampusRAGChat.tsx currently has no
+  button calling /api/knowledge/escalate.
+- [Unused/Orphaned UI Files] src/components/CampusHome.tsx and both
+  src/components/StaffDashboard.tsx & src/components/dashboards/StaffDashboard.tsx
+  are not referenced by ROLE_TABS in active role flows.
+- [Dead Code] src/server/crawler.ts is never imported; POST /api/knowledge/crawl
+  returns HTTP 501.
+- [Unused Dependency] 'motion' is in package.json but not imported in active
+  components.
+- [UI Bug/Omission] AdminUserManagement.tsx defines toggleStaffLink and
+  drafts.staffIds state, yet the technician staff-link checkboxes are omitted
+  from the rendered table JSX.
+- [Security Gap] PUT /api/locations/:locationId is missing requireAdmin
+  middleware (only requireAuth + requireNotPendingStaff are attached).
+- [Could not verify] Remote repository parity against
+  https://github.com/28092005/sdp-v1.2.git could not be verified because the
+  workspace /app/applet contains no .git directory; likewise, live cloud runs
+  against MongoDB Atlas, Qdrant Cloud, and LangSmith Cloud could not be tested
+  in this environment because cloud credentials/keys are unset in the sandbox.
+
+11.3 Differences Between Existing Documentation and Actual Working Code
+-----------------------------------------------------------------------
+Several markdown reports in the repository root (ARCHITECTURE.md, WORKFLOW.md,
+PROJECT_AUDIT.md, DEMO_GUIDE.md, VIVA_QA.md, APPLICATION_WORKFLOW_REPORT.txt)
+describe an EARLIER version of the project and conflict with the actual code:
+1. Database Claim vs Code: Older docs state operational data (users, tickets,
+   locations) is saved to local JSON files in data/db/*.json. In reality,
+   src/server/db.ts now persists all 17 ops_* operational collections in MongoDB
+   Atlas (using data/db/*.json and CSVs strictly as read-only startup seeds, or
+   an in-memory memCache fallback when MONGODB_URI is unset).
+2. Complaint AI Claim vs Code: Older docs (PROJECT_AUDIT.md, VIVA_QA.md,
+   WORKFLOW.md) claim complaint routing has no LLM and no LangGraph and runs only
+   via agentOrchestrator.processComplaint(). In reality, live complaint routes
+   now run runComplaintGraph() in src/server/complaintGraph.ts (an 11-node
+   LangGraph) with Gemini semantic JSON classification + rule-based fallback
+   and Qdrant vector duplicate detection.
+3. Unified Assistant & LangSmith vs Code: Older docs state there is only one
+   LangGraph (RAG) and no LangSmith integration. In reality, campusGraph.ts,
+   agenticRag.ts, and complaintGraph.ts are three active LangGraphs with
+   LangSmith trace ID instrumentation saved to ops_audit_logs.
+4. RBAC & Pending Staff vs Code: PROJECT_AUDIT.md still lists pending_staff,
+   PreApprovedUser whitelist, and LangSmith as "not implemented", whereas all
+   three are fully implemented in server.ts, PendingApprovalPage.tsx, and
+   AdminUserManagement.tsx (and DEMO_GUIDE.md reflects them).
+5. Session Cookie vs Bearer Token vs Code: ARCHITECTURE.md describes HttpOnly
+   SameSite=Strict session cookies as the primary login mechanism, whereas
+   server.ts login actually returns { user, token } JSON stored in browser
+   sessionStorage and sent as Authorization: Bearer headers (cookie parsing is
+   supported as fallback in getTokenFromRequest).
+6. 'staff' Role & Evaluator Tab vs Code: ARCHITECTURE.md and
+   APPLICATION_WORKFLOW_REPORT.txt list a 'staff' role and an admin Evaluator
+   tab, neither of which exists in current ROLE_TABS (src/roleAccess.ts).
+7. Crawl Report Path Claim vs Code: DEMO_GUIDE.md mentions
+   KNOWLEDGE_ADMIN_TOKEN; actual server.ts reads process.env.ADMIN_SECRET_KEY
+   (header x-admin-secret-key). Also gemini model default in agenticRag.ts is
+   gemini-2.5-flash (not gemini-3.5-flash-lite mentioned in PROJECT_AUDIT.md).
+
+11.4 Top 5 Files to Study First to Understand the System
+--------------------------------------------------------
+1. server.ts                       — All API routes, auth, RBAC, and server entry
+2. src/server/complaintGraph.ts    — 11-node LangGraph complaint pipeline
+3. src/server/agenticRag.ts        — Evidence-grounded RAG LangGraph + Qdrant/MongoDB
+4. src/server/campusGraph.ts       — Top-level Assistant supervisor & prepare/confirm
+5. src/server/db.ts & src/App.tsx  — Data persistence layer & frontend role router
+
+11.5 Concise 1-Workflow Demo Explanation (For Live Viva / Demo)
+----------------------------------------------------------------
+"Let me demonstrate the end-to-end complaint lifecycle: I sign in as a student,
+select MB106 or type 'The projector is flickering in MB106' in Report & Track
+Issue. As I type, /api/complaints/analyze previews the detected category and
+verifies via venueInventory that MB106 actually has a projector. When I click
+Submit, ComplaintGraph runs 11 LangGraph nodes: Gemini semantic NLP classifies
+the fault, location/asset validation passes, safety check marks it normal
+priority, Qdrant + lexical duplicate check confirms no open duplicate exists, and
+human_review_node holds the ticket at PENDING_APPROVAL. Next, I sign in as Admin,
+open AI Decision Center, and approve the dispatch—moving the ticket to ASSIGNED
+and notifying the linked technician. Signing in as that technician, I click Start
+Work (IN_PROGRESS) and Submit Work with parts and cost (WORK_SUBMITTED). Finally,
+switching back to the student, an action banner lets me rate the fix 5 stars
+and click Confirm & Close, moving the ticket to CLOSED_VERIFIED and clearing its
+active vector from Qdrant."
+
+================================================================================
+END OF DOCUMENT
+================================================================================

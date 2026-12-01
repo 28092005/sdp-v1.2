@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { db, type AssetRecord, type LocationRecord, type MaintenanceLogRecord, type StaffRecord, type TicketRecord } from './db.js';
 import {
+  analyzeComplaintNLP,
   analyzeComplaintNLPWithSemantics,
   type ClassificationDiagnostic,
   type ClassificationSource,
@@ -31,7 +32,8 @@ export const ComplaintInputSchema = z.object({
   locationId: z.string().trim().optional(),
   forceSeparate: z.boolean().optional(),
   threadId: z.string().trim().optional(),
-  requestId: z.string().trim().optional()
+  requestId: z.string().trim().optional(),
+  submissionId: z.string().trim().max(120).optional()
 });
 
 export type DuplicateCandidateRecord = {
@@ -113,6 +115,7 @@ const ComplaintGraphAnnotation = Annotation.Root({
   normalized_text: Annotation<string>(),
   location_override_id: Annotation<string>(),
   force_separate: Annotation<boolean>(),
+  submission_id: Annotation<string | undefined>(),
 
   intent: Annotation<'COMPLAINT' | 'AMBIGUOUS' | 'OUT_OF_SCOPE'>(),
   category: Annotation<string>(),
@@ -610,6 +613,7 @@ export function createComplaintWorkflow(runtimeOptions: ComplaintGraphRuntimeOpt
       })),
       linked_duplicate_ticket_id: state.duplicate_of,
       notification_status: 'SKIPPED',
+      ...(state.submission_id ? { client_submission_id: state.submission_id } : {}),
       ...(isLangSmithTracingEnabled() ? { trace_id: state.trace_id } : {})
     };
 
@@ -803,6 +807,99 @@ export function createComplaintWorkflow(runtimeOptions: ComplaintGraphRuntimeOpt
     const parsed = ComplaintInputSchema.parse(rawInput);
     await db.waitForReady();
 
+    if (parsed.submissionId) {
+      const existingTicket = db.getCollection<TicketRecord>('tickets').find(
+        ticket => ticket.requester_id === parsed.userId && ticket.client_submission_id === parsed.submissionId
+      );
+      if (existingTicket) {
+        const existingApproval = db.getCollection<any>('approval_requests').find(
+          req => req.ticketId === existingTicket.ticket_id
+        );
+        const replayAnalysis = analyzeComplaintNLP(
+          existingTicket.description,
+          existingTicket.location_id,
+          parsed.userId,
+          parsed.userRole
+        );
+        return {
+          agentName: existingTicket.is_emergency ? 'Emergency Agent' : replayAnalysis.recommendedAgent,
+          analysis: replayAnalysis,
+          similarTickets: [],
+          maintenanceHistory: [],
+          assignedStaff: null,
+          retrievedSOP: undefined,
+          recommendation: existingTicket.recommendation || 'Previously submitted ticket returned idempotently.',
+          proposedTools: [],
+          needsHumanApproval: true,
+          approvalRequestId: existingApproval?.requestId,
+          createdTicketId: existingTicket.ticket_id,
+          status: existingTicket.is_emergency ? ('EMERGENCY_ESCALATED' as const) : ('READY_FOR_APPROVAL' as const),
+          classificationSource: existingTicket.classification_source || 'rule_based',
+          classificationDiagnostic: {
+            source: existingTicket.classification_source || 'rule_based',
+            failureCategory: existingTicket.classification_diagnostic?.failureCategory as any || 'none',
+            message: 'Idempotent replay of already submitted ticket.'
+          },
+          notificationStatus: existingTicket.notification_status || 'SENT',
+          state: {
+            request_id: parsed.requestId || randomUUID(),
+            user_id: parsed.userId,
+            user_role: parsed.userRole,
+            thread_id: parsed.threadId || randomUUID(),
+            original_text: existingTicket.description,
+            normalized_text: replayAnalysis.normalizedText,
+            location_override_id: existingTicket.location_id,
+            force_separate: true,
+            submission_id: parsed.submissionId,
+            intent: 'COMPLAINT' as const,
+            category: existingTicket.category,
+            subcategory: existingTicket.subcategory || 'Facility Maintenance',
+            summary: existingTicket.summary || existingTicket.title,
+            location: {
+              location_id: existingTicket.location_id,
+              display_name: existingTicket.location_snapshot,
+              verified: true,
+              is_ambiguous: false,
+              confidence: 1
+            },
+            asset_id: existingTicket.asset_id,
+            urgency: existingTicket.urgency,
+            priority: existingTicket.priority,
+            safety_indicators: existingTicket.safety_indicators || [],
+            is_emergency: Boolean(existingTicket.is_emergency),
+            confidence: 1,
+            missing_fields: [],
+            needs_clarification: false,
+            duplicate_candidates: [],
+            duplicate_of: existingTicket.linked_duplicate_ticket_id,
+            route: 'END',
+            agent_name: existingTicket.is_emergency ? 'Emergency Agent' : replayAnalysis.recommendedAgent,
+            ticket_id: existingTicket.ticket_id,
+            approval_request_id: existingApproval?.requestId,
+            approval_status: 'PENDING' as const,
+            processing_status: existingTicket.is_emergency ? ('EMERGENCY_ESCALATED' as const) : ('READY_FOR_APPROVAL' as const),
+            retrieved_evidence: [],
+            retrieved_sop: undefined,
+            classification_source: existingTicket.classification_source || 'rule_based',
+            classification_diagnostic: { source: existingTicket.classification_source || 'rule_based', failureCategory: 'none' as const },
+            analysis: replayAnalysis,
+            assigned_staff: null,
+            similar_tickets: [],
+            maintenance_history: [],
+            recommendation: existingTicket.recommendation || '',
+            proposed_tools: [],
+            created_ticket: existingTicket,
+            notification_status: existingTicket.notification_status || 'SENT',
+            notification_error: existingTicket.notification_error,
+            trace_id: existingTicket.trace_id || randomUUID(),
+            permission_ok: true,
+            blocked: false,
+            error: ''
+          }
+        };
+      }
+    }
+
     const traceId = randomUUID();
     const requestId = parsed.requestId || randomUUID();
     const threadId = parsed.threadId || randomUUID();
@@ -818,6 +915,7 @@ export function createComplaintWorkflow(runtimeOptions: ComplaintGraphRuntimeOpt
         normalized_text: '',
         location_override_id: parsed.locationId || '',
         force_separate: parsed.forceSeparate === true,
+        submission_id: parsed.submissionId,
         intent: 'COMPLAINT',
         category: 'General Campus Operations',
         subcategory: 'Facility Maintenance',

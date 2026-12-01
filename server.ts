@@ -610,12 +610,13 @@ app.post('/api/assistant', requireAuth, requireNotPendingStaff, chatRateLimit, a
     message: z.string().trim().min(1).max(4000),
     conversationId: z.string().uuid().optional(),
     provenance: z.enum(['ALL', 'OFFICIAL_KLE', 'SYNTHETIC_DEMO', 'UPLOADED']).default('ALL'),
-    action: z.enum(['prepare', 'confirm']).default('prepare'),
+    action: z.enum(['prepare', 'confirm', 'reset']).default('prepare'),
     locationId: z.string().trim().optional(),
     forceSeparate: z.boolean().optional(),
-    confirmed: z.boolean().optional()
+    confirmed: z.boolean().optional(),
+    submissionId: z.string().trim().max(120).optional()
   }).safeParse(req.body);
-  if (!parsed.success) return res.status(400).json({ error: 'Enter a campus question or describe an issue.' });
+  if (!parsed.success) return res.status(400).json({ error: 'Enter a valid campus question or issue (1 to 4000 characters).' });
   if (parsed.data.action === 'confirm' && parsed.data.confirmed !== true) {
     return res.status(400).json({ error: 'Confirm the complaint review card before submission.' });
   }
@@ -890,7 +891,8 @@ app.post('/api/complaints/submit', requireAuth, requireNotPendingStaff, async (r
     text: z.string().trim().min(3).max(4000),
     locationId: z.string().trim().optional(),
     forceSeparate: z.boolean().optional(),
-    threadId: z.string().trim().optional()
+    threadId: z.string().trim().optional(),
+    submissionId: z.string().trim().max(120).optional()
   }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Describe the issue clearly (at least 3 characters).' });
   try {
@@ -908,7 +910,8 @@ app.post('/api/complaints/submit', requireAuth, requireNotPendingStaff, async (r
       locationId: parsed.data.locationId,
       forceSeparate: parsed.data.forceSeparate === true,
       threadId: parsed.data.threadId,
-      requestId
+      requestId,
+      submissionId: parsed.data.submissionId
     });
     const traceId = isLangSmithTracingEnabled() ? result.traceId : undefined;
     db.logAudit(

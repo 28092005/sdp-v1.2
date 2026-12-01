@@ -83,28 +83,112 @@ function normalize(str: string): string {
   return str.toLowerCase().replace(/[^a-z0-9]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+export function normalizeCampusInformalText(text: string): string {
+  return text
+    .replace(/\bprojctrs?\b|\bprojtr\b|\bprojectr\b|\bproj\b/gi, 'projector')
+    .replace(/\b(wfi|wfii|wi\s*fii|wi-fi|wi\s+fi)\b/gi, 'wifi')
+    .replace(/\binternet\s*not\s*wrking\b|\binet\b/gi, 'internet')
+    .replace(/\b(wshrm|washrm|toilt|tiolet|washrum)\b/gi, 'washroom')
+    .replace(/\b(swichboard|swtchboard|swich\s*board|swtch\s*brd)\b/gi, 'switchboard')
+    .replace(/\b(fna|ffan)\b/gi, 'fan')
+    .replace(/\b(prntr|printr)\b/gi, 'printer')
+    .replace(/\b(cmptr|compter)\b/gi, 'computer')
+    .replace(/\b(aircon|air\s*con)\b/gi, 'ac')
+    .replace(/\b(borken|brokn|brkn|brokenn)\b/gi, 'broken')
+    .replace(/\b(nt\s*wrkng|not\s*wrkin|not\s*workng|not\s*wrking|nt\s*working)\b/gi, 'not working')
+    .replace(/\b(grnd\s*flr|grnd\s*floor|g\.?f\.?)\b/gi, 'ground floor')
+    .replace(/\b(1st\s*flr|1st\s*floor|f\.?f\.?)\b/gi, 'first floor')
+    .replace(/\b(2nd\s*flr|2nd\s*floor|s\.?f\.?)\b/gi, 'second floor')
+    .replace(/\b(cantn|canten)\b/gi, 'canteen')
+    .replace(/\b(libry|librry)\b/gi, 'library')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function stripNegatedClausesForExtraction(text: string): {
+  cleanedText: string;
+  hasCorrectionCue: boolean;
+} {
+  let cleaned = text;
+  let hasCorrectionCue = /(?:\b(?:actually|sorry|i\s+meant|wait(?:\s*,?\s*no)?|instead(?:\s+of)?|rather\s+than)\b|\bnot\s+(?:in|at|from)\b|\bnot\s+(?:the\s+)?(?:ac|a\/c|projector|fan|light|wifi|pc|computer|printer|switchboard|water\s+cooler|tap|washroom|mb\s*\d{3}|room\s*\d{3}|lab\s*\d)\b)/i.test(text);
+
+  // Pattern: "... in MB106, wait no MB105" / "... AC, actually I meant fan"
+  const explicitWaitNo = cleaned.match(/^(.*?)\b(?:wait\s*,?\s*no|sorry\s*,?\s*i\s*meant|actually\s*,?\s*i\s*meant|actually\s*,?\s*it'?s|no\s+wait)\b\s*(.+)$/i);
+  if (explicitWaitNo && explicitWaitNo[2].trim().length >= 2) {
+    // Keep the action/context before location if the correction only names a room/device,
+    // while removing the negated old room/device if identifiable.
+    hasCorrectionCue = true;
+    const before = explicitWaitNo[1];
+    const after = explicitWaitNo[2];
+    const cleanedBefore = before
+      .replace(/\b(?:in|at|near|from)\s+(?:(?:mb|room)\s*\d{3}|lab\s*\d|canteen|library|ground floor|first floor|second floor)\b/gi, ' ')
+      .replace(/\b(?:ac|a\/c|projector|fan|light|wifi|pc|computer|printer|tap|flush)\b/gi, ' ');
+    cleaned = `${cleanedBefore} ${after}`.replace(/\s+/g, ' ').trim();
+  }
+
+  // Strip negated segments like "not the AC", "not in MB106", "instead of MB106"
+  cleaned = cleaned
+    .replace(/\b(?:not(?:\s+in|\s+at|\s+from)?|instead\s+of|rather\s+than)\s+(?:the\s+)?(?:(?:mb|room)\s*\d{3}|(?:first|second|ground)\s+floor\s+lab\s*\d|lab\s*\d|canteen|library|ac|a\/c|projector|fan|light|wifi|pc|computer|printer|switchboard|water\s+cooler|tap|washroom)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return { cleanedText: cleaned || text, hasCorrectionCue };
+}
+
+export function detectSafetyIndicators(text: string): string[] {
+  const normalized = normalizeCampusInformalText(text);
+  const safetyPatterns: Array<[string, RegExp]> = [
+    ['electrical_spark', /\b(spark|sparks|sparking|short\s*circuit|live\s*wire)\b/i],
+    ['fire_or_smoke', /\b(fire|smoke|smoking|flame|flames|burning|burnt\s+smell)\b/i],
+    ['electric_shock', /\b(shock|electric\s*shock|electrocution)\b/i],
+    ['explosion_or_gas', /\b(explosion|gas\s*leak|hazardous|chemical\s*spill)\b/i],
+    ['structural_or_injury', /\b(collapse|collapsed|bleeding|severe\s*injury)\b/i]
+  ];
+  return safetyPatterns
+    .filter(([, rx]) => rx.test(normalized))
+    .map(([indicator]) => indicator);
+}
+
 export function resolveLocationFromText(text: string): LocationMatchResult {
-  const normText = normalize(text);
+  const normalizedInformal = normalizeCampusInformalText(text);
+  const { cleanedText, hasCorrectionCue } = stripNegatedClausesForExtraction(normalizedInformal);
+  const effectiveText = cleanedText;
+  const normText = normalize(effectiveText);
   const locations: LocationRecord[] = db.getCollection<LocationRecord>('locations');
 
   // Exact ID match check first
+  const exactIdMatches: LocationRecord[] = [];
   for (const loc of locations) {
     if (normText.includes(normalize(loc.locationId))) {
-      return {
-        matchedLocation: loc,
-        candidates: [loc],
-        isAmbiguous: false,
-        confidence: 0.98,
-        extractedMention: loc.displayName
-      };
+      exactIdMatches.push(loc);
     }
+  }
+  if (exactIdMatches.length === 1) {
+    const loc = exactIdMatches[0];
+    return {
+      matchedLocation: loc,
+      candidates: [loc],
+      isAmbiguous: false,
+      confidence: 0.98,
+      extractedMention: loc.displayName
+    };
+  }
+  if (exactIdMatches.length > 1) {
+    return {
+      matchedLocation: null,
+      candidates: exactIdMatches,
+      isAmbiguous: true,
+      clarificationQuestion: `You mentioned multiple campus locations (${exactIdMatches.map(l => l.displayName).join(', ')}). Which location has the issue?`,
+      confidence: 0.6,
+      extractedMention: exactIdMatches.map(l => l.locationId).join(' / ')
+    };
   }
 
   // Check for ambiguous "Lab 2" or "Lab 1" mentions without floor specification
-  const hasLab2 = /\blab\s*2\b/i.test(text);
-  const hasLab1 = /\blab\s*1\b/i.test(text);
-  const hasFirstFloor = /\b(first|1st|ff)\b/i.test(text);
-  const hasEntrance = /\b(entrance|gate|ext)\b/i.test(text);
+  const hasLab2 = /\blab\s*2\b/i.test(effectiveText);
+  const hasLab1 = /\blab\s*1\b/i.test(effectiveText);
+  const hasFirstFloor = /\b(first|1st|ff)\b/i.test(effectiveText);
+  const hasEntrance = /\b(entrance|gate|ext)\b/i.test(effectiveText);
 
   if (hasLab2 && !hasFirstFloor && !hasEntrance) {
     const lab2Candidates = locations.filter(l =>
@@ -139,7 +223,7 @@ export function resolveLocationFromText(text: string): LocationMatchResult {
   }
 
   // Exact or alias match scoring
-  const matches: { loc: LocationRecord; score: number; mention: string }[] = [];
+  const matches: { loc: LocationRecord; score: number; mention: string; index: number }[] = [];
 
   for (const loc of locations) {
     const allNames = [loc.displayName, ...(loc.officialName ? [loc.officialName] : []), ...loc.aliases];
@@ -147,53 +231,107 @@ export function resolveLocationFromText(text: string): LocationMatchResult {
       const normName = normalize(name);
       if (normName.length < 3) continue;
 
-      if (normText.includes(normName)) {
+      const idx = normText.indexOf(normName);
+      if (idx >= 0) {
         let score = normName.length / 10 + (loc.isVerified ? 1 : 0.5);
         // Bonus for exact word boundaries
         const regex = new RegExp(`\\b${normName}\\b`, 'i');
         if (regex.test(normText)) {
           score += 2;
         }
-        matches.push({ loc, score, mention: name });
+        matches.push({ loc, score, mention: name, index: idx });
       }
     }
   }
 
   // Additional rule-based heuristics:
-  // e.g. "MB106", "MB 106", "room 106"
-  const mbMatch = text.match(/\b(?:mb\s*|room\s*)?(10[4-7]|20[5-8])\b/i);
-  if (mbMatch) {
+  // e.g. "MB106", "MB 106", "room 106" (collect all mentioned MB rooms to detect conflicts)
+  const mbRegex = /\b(?:mb\s*|room\s*)?(10[4-7]|20[5-8])\b/gi;
+  for (const mbMatch of effectiveText.matchAll(mbRegex)) {
     const roomNum = mbMatch[1];
     const targetId = roomNum.startsWith('1') ? `FF_MB${roomNum}` : `SF_MB${roomNum}`;
     const targetLoc = locations.find(l => l.locationId === targetId);
     if (targetLoc) {
-      matches.push({ loc: targetLoc, score: 5.0, mention: `MB${roomNum}` });
+      matches.push({ loc: targetLoc, score: 5.0, mention: `MB${roomNum}`, index: mbMatch.index ?? 0 });
     }
   }
 
+  // Handle "first floor lab 1/2" or "entrance lab 1/2"
+  if (hasLab2 && hasFirstFloor) {
+    const ffLab2 = locations.find(l => l.locationId === 'FF_LAB_2');
+    if (ffLab2) matches.push({ loc: ffLab2, score: 5.2, mention: 'Lab 2 First Floor', index: normText.indexOf('lab 2') });
+  } else if (hasLab2 && hasEntrance) {
+    const entLab2 = locations.find(l => l.locationId === 'ENT_LAB_2');
+    if (entLab2) matches.push({ loc: entLab2, score: 5.2, mention: 'Lab 2 Entrance', index: normText.indexOf('lab 2') });
+  }
+  if (hasLab1 && hasFirstFloor) {
+    const ffLab1 = locations.find(l => l.locationId === 'FF_LAB_1');
+    if (ffLab1) matches.push({ loc: ffLab1, score: 5.2, mention: 'Lab 1 First Floor', index: normText.indexOf('lab 1') });
+  } else if (hasLab1 && hasEntrance) {
+    const entLab1 = locations.find(l => l.locationId === 'ENT_LAB_1');
+    if (entLab1) matches.push({ loc: entLab1, score: 5.2, mention: 'Lab 1 Entrance', index: normText.indexOf('lab 1') });
+  }
+
   // e.g. "toilet on the second floor" / "second floor washroom"
-  if (/\b(toilet|washroom|restroom)\b/i.test(text) && /\b(second|2nd|sf)\b/i.test(text)) {
+  if (/\b(toilet|washroom|restroom)\b/i.test(effectiveText) && /\b(second|2nd|sf)\b/i.test(effectiveText)) {
     const sfToilet = locations.find(l => l.locationId === 'SF_BOYS_TOILET');
-    if (sfToilet) matches.push({ loc: sfToilet, score: 4.5, mention: 'Second floor toilet' });
+    if (sfToilet) matches.push({ loc: sfToilet, score: 4.5, mention: 'Second floor toilet', index: normText.length });
   }
 
   // e.g. "toilet on ground floor"
-  if (/\b(toilet|washroom|restroom)\b/i.test(text) && /\b(ground|gf)\b/i.test(text)) {
+  if (/\b(toilet|washroom|restroom)\b/i.test(effectiveText) && /\b(ground|gf)\b/i.test(effectiveText)) {
     const gfToilet = locations.find(l => l.locationId === 'GF_BOYS_TOILET');
-    if (gfToilet) matches.push({ loc: gfToilet, score: 4.5, mention: 'Ground floor toilet' });
+    if (gfToilet) matches.push({ loc: gfToilet, score: 4.5, mention: 'Ground floor toilet', index: normText.length });
   }
 
   // e.g. "water cooler near the canteen"
-  if (/\b(water|cooler|leak)\b/i.test(text) && /\bcanteen\b/i.test(text)) {
+  if (/\b(water|cooler|leak)\b/i.test(effectiveText) && /\bcanteen\b/i.test(effectiveText)) {
     const canteen = locations.find(l => l.locationId === 'FAC_CANTEEN');
-    if (canteen) matches.push({ loc: canteen, score: 4.5, mention: 'Canteen water cooler' });
+    if (canteen) matches.push({ loc: canteen, score: 4.5, mention: 'Canteen water cooler', index: normText.indexOf('canteen') });
   }
 
-  // Sort matches by highest score
-  matches.sort((a, b) => b.score - a.score);
+  // Deduplicate by locationId keeping best score
+  const byLocation = new Map<string, { loc: LocationRecord; score: number; mention: string; index: number }>();
+  for (const m of matches) {
+    const prev = byLocation.get(m.loc.locationId);
+    if (!prev || m.score > prev.score) {
+      byLocation.set(m.loc.locationId, m);
+    }
+  }
+  const uniqueMatches = Array.from(byLocation.values()).sort((a, b) => b.score - a.score);
 
-  if (matches.length > 0) {
-    const top = matches[0];
+  // Check for conflicting equal-strength locations (e.g. "MB106 or MB105")
+  const highStrengthMatches = uniqueMatches.filter(m => m.score >= 4.0);
+  if (highStrengthMatches.length > 1) {
+    // Avoid false conflict if one is just a parent/floor/campus containing the room
+    const distinctRooms = highStrengthMatches.filter(m =>
+      !['Campus', 'Building', 'Floor'].includes(m.loc.locationType)
+    );
+    if (distinctRooms.length > 1) {
+      if (hasCorrectionCue) {
+        // Pick the last mentioned room when the user self-corrected
+        const latest = [...distinctRooms].sort((a, b) => b.index - a.index)[0];
+        return {
+          matchedLocation: latest.loc,
+          candidates: [latest.loc],
+          isAmbiguous: false,
+          confidence: Math.min(0.95, latest.score / 5),
+          extractedMention: latest.mention
+        };
+      }
+      return {
+        matchedLocation: null,
+        candidates: distinctRooms.map(d => d.loc),
+        isAmbiguous: true,
+        clarificationQuestion: `You mentioned multiple rooms (${distinctRooms.map(d => d.loc.displayName).join(', ')}). Which room has the issue?`,
+        confidence: 0.6,
+        extractedMention: distinctRooms.map(d => d.mention).join(' vs ')
+      };
+    }
+  }
+
+  if (uniqueMatches.length > 0) {
+    const top = uniqueMatches[0];
     return {
       matchedLocation: top.loc,
       candidates: [top.loc],
@@ -218,7 +356,9 @@ export function analyzeComplaintNLP(
   requesterId?: string,
   requesterRole?: string
 ): ComplaintAnalysisResult {
-  const norm = normalize(text);
+  const normalizedInformal = normalizeCampusInformalText(text);
+  const { cleanedText: effectiveText } = stripNegatedClausesForExtraction(normalizedInformal);
+  const norm = normalize(effectiveText);
   const locations = db.getCollection<LocationRecord>('locations');
   let locRes = resolveLocationFromText(text);
 
@@ -237,19 +377,10 @@ export function analyzeComplaintNLP(
   }
 
   // Verify whether the reported device/object actually exists in the resolved/selected venue
-  const deviceVerification = verifyVenueDevice(text, locRes.matchedLocation, locations);
+  const deviceVerification = verifyVenueDevice(effectiveText, locRes.matchedLocation, locations);
 
-  // Emergency & safety indicator detection
-  const safetyPatterns: Array<[string, RegExp]> = [
-    ['electrical_spark', /\b(spark|sparking|short\s*circuit)\b/i],
-    ['fire_or_smoke', /\b(fire|smoke|flame|burning)\b/i],
-    ['electric_shock', /\b(shock|electrocution)\b/i],
-    ['explosion_or_gas', /\b(explosion|gas\s*leak|hazardous|chemical)\b/i],
-    ['structural_or_injury', /\b(collapse|bleeding|severe\s*injury)\b/i]
-  ];
-  const safetyIndicators = safetyPatterns
-    .filter(([, rx]) => rx.test(text))
-    .map(([indicator]) => indicator);
+  // Emergency & safety indicator detection (run on full normalized text so safety triggers are never stripped!)
+  const safetyIndicators = detectSafetyIndicators(text);
   const isEmergency = safetyIndicators.length > 0;
 
   let category = 'General Campus Operations';
@@ -265,63 +396,63 @@ export function analyzeComplaintNLP(
     urgency = 'CRITICAL';
     priority = 'CRITICAL';
     recommendedAgent = 'Emergency Agent';
-  } else if (/\b(projector|screen|display|hdmi|mic|microphone|smartboard|audio|sound|speaker)\b/i.test(text)) {
+  } else if (/\b(projector|screen|display|hdmi|mic|microphone|smartboard|audio|sound|speaker)\b/i.test(effectiveText)) {
     category = 'Classroom Equipment';
     subcategory = 'Projector & AV';
     equipmentOrAsset = 'Projector / Audio System';
     urgency = 'HIGH';
     priority = 'HIGH';
     recommendedAgent = 'Operations & Maintenance Agent';
-  } else if (/\b(wifi|wi-fi|internet|network|lan|ssid|router|switch|ethernet|server)\b/i.test(text)) {
+  } else if (/\b(wifi|wi-fi|internet|network|lan|ssid|router|switch|ethernet|server)\b/i.test(effectiveText)) {
     category = 'IT & Network';
     subcategory = 'Wi-Fi & Connectivity';
     equipmentOrAsset = 'Cisco Access Point / Network';
     urgency = 'MEDIUM';
     priority = 'MEDIUM';
     recommendedAgent = 'IT Support Agent';
-  } else if (/\b(pc|pcs|computer|computers|desktop|desktops|workstation|monitor|keyboard|mouse|cpu)\b/i.test(text)) {
+  } else if (/\b(pc|pcs|computer|computers|desktop|desktops|workstation|monitor|keyboard|mouse|cpu)\b/i.test(effectiveText)) {
     category = 'IT & Network';
     subcategory = 'Workstation & Desktop PC';
     equipmentOrAsset = 'Desktop PC / Workstation';
     urgency = 'MEDIUM';
     priority = 'MEDIUM';
     recommendedAgent = 'IT Support Agent';
-  } else if (/\b(3d\s*printer|laser\s*cutter|cnc|iot\s*kit|arduino|raspberry\s*pi|oscilloscope|multimeter|soldering)\b/i.test(text)) {
+  } else if (/\b(3d\s*printer|laser\s*cutter|cnc|iot\s*kit|arduino|raspberry\s*pi|oscilloscope|multimeter|soldering)\b/i.test(effectiveText)) {
     category = 'Maker & Lab Equipment';
     subcategory = 'Hardware & Prototyping Lab';
     equipmentOrAsset = 'Lab Prototyping Equipment';
     urgency = 'MEDIUM';
     priority = 'MEDIUM';
     recommendedAgent = 'Operations & Maintenance Agent';
-  } else if (/\b(xerox|printer|copier|paper jam|toner|print|scanner)\b/i.test(text)) {
+  } else if (/\b(xerox|printer|copier|paper jam|toner|print|scanner)\b/i.test(effectiveText)) {
     category = 'Reprographics';
     subcategory = 'Photocopier & Printer';
     equipmentOrAsset = 'Canon Multifunction Copier / Printer';
     urgency = 'LOW';
     priority = 'LOW';
     recommendedAgent = 'IT Support Agent';
-  } else if (/\b(water|tap|cooler|leak|pipe|toilet|flush|washroom|drainage|basin|sink|geyser)\b/i.test(text)) {
+  } else if (/\b(water|tap|cooler|leak|pipe|toilet|flush|washroom|drainage|basin|sink|geyser)\b/i.test(effectiveText)) {
     category = 'Plumbing & Sanitation';
     subcategory = 'Water & Washroom';
     equipmentOrAsset = 'Water Cooler / Plumbing Valve';
     urgency = 'MEDIUM';
     priority = 'MEDIUM';
     recommendedAgent = 'Operations & Maintenance Agent';
-  } else if (/\b(\bac\b|a\/c|air\s*condition(er|ing))\b/i.test(text)) {
+  } else if (/\b(\bac\b|a\/c|air\s*condition(er|ing))\b/i.test(effectiveText)) {
     category = 'HVAC & Cooling';
     subcategory = 'Air Conditioning';
     equipmentOrAsset = 'Split / Cassette AC Unit';
     urgency = 'MEDIUM';
     priority = 'MEDIUM';
     recommendedAgent = 'Operations & Maintenance Agent';
-  } else if (/\b(clean|cleaning|dirty|garbage|trash|dust|spill|sweep|mop|sanitiz|housekeeping)\b/i.test(text)) {
+  } else if (/\b(clean|cleaning|dirty|garbage|trash|dust|spill|sweep|mop|sanitiz|housekeeping)\b/i.test(effectiveText)) {
     category = 'Cleaning & Housekeeping';
     subcategory = 'Custodial & Cleanliness';
     equipmentOrAsset = 'Room / Facility Sanitation';
     urgency = 'LOW';
     priority = 'LOW';
     recommendedAgent = 'Operations & Maintenance Agent';
-  } else if (/\b(spark|light|lights|tubelight|tube\s*light|bulb|electricity|power|switchboard|breaker|fan|fans)\b/i.test(text)) {
+  } else if (/\b(spark|light|lights|tubelight|tube\s*light|bulb|electricity|power|switchboard|breaker|fan|fans)\b/i.test(effectiveText)) {
     category = 'Electrical';
     subcategory = 'Power & Lighting';
     equipmentOrAsset = 'Electrical Fixture / Fan / Switchboard';

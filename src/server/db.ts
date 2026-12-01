@@ -48,6 +48,7 @@ export interface TicketRecord {
   notification_status?: 'SENT' | 'PARTIAL' | 'FAILED' | 'SKIPPED';
   notification_error?: string;
   trace_id?: string;
+  client_submission_id?: string;
 }
 export interface KnowledgeQaRecord {
   qaId: string; ticketId: string; question: string; normalizedQuestion: string;
