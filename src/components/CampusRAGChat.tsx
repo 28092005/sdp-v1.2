@@ -162,8 +162,11 @@ export const CampusRAGChat: React.FC<{
         updateDraft(message.id, { ...draft, analysis: result.analysis, duplicates, stage: 'review' },
           'A possible match was found during the final check. Follow the existing ticket or submit this as a separate issue.');
       } else if (result?.createdTicketId) {
+        const prefix = result.status === 'EMERGENCY_ESCALATED'
+          ? `Critical issue escalated as ${result.createdTicketId}`
+          : `Ticket ${result.createdTicketId} was submitted for administrator routing review`;
         updateDraft(message.id, { ...draft, analysis: result.analysis || draft.analysis, ticketResult: result, stage: 'submitted' },
-          'Ticket ' + result.createdTicketId + ' was submitted for administrator routing review.');
+          `${prefix}.`);
       } else if (result?.status === 'DEVICE_NOT_FOUND' || result?.status === 'CLARIFICATION_REQUIRED') {
         updateDraft(message.id, { ...draft, analysis: result.analysis || draft.analysis, stage: 'review' },
           result.recommendation || 'Choose a valid campus location and try again.');
@@ -243,11 +246,18 @@ export const CampusRAGChat: React.FC<{
                 const blocked = analysis?.deviceVerification?.status === 'DEVICE_NOT_FOUND';
                 return (
                   <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-950/30 p-4 space-y-3">
-                    <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-300"><Wrench className="h-4 w-4" /> Human review required</div>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-300"><Wrench className="h-4 w-4" /> Human review required</div>
+                      {analysis?.classificationSource && (
+                        <span className="rounded bg-slate-900 px-2 py-0.5 text-[10px] font-mono text-slate-300">
+                          {analysis.classificationSource === 'semantic' ? 'Semantic AI' : 'Rule-Based Fallback'}
+                        </span>
+                      )}
+                    </div>
                     {analysis && <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       <div><dt className="text-slate-400">Category</dt><dd className="font-bold text-white">{analysis.category}</dd></div>
                       <div><dt className="text-slate-400">Priority</dt><dd className="font-bold text-amber-300">{analysis.priority}</dd></div>
-                      <div><dt className="text-slate-400">Canonical location</dt><dd className="font-bold text-white">{matched ? matched.displayName + ' ? ' + matched.locationId : draft.locationId || 'Choose a location'}</dd></div>
+                      <div><dt className="text-slate-400">Canonical location</dt><dd className="font-bold text-white">{matched ? matched.displayName + ' · ' + matched.locationId : draft.locationId || 'Choose a location'}</dd></div>
                       <div><dt className="text-slate-400">Specialist agent</dt><dd className="font-bold text-white">{analysis.recommendedAgent}</dd></div>
                     </dl>}
                     {draft.locationOptions.length > 0 && !matched && draft.stage === 'review' && (

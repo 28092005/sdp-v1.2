@@ -231,15 +231,19 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
         if (data.analysis) setNlpAnalysis(data.analysis);
         return;
       }
-      if (data.status === 'CLARIFICATION_REQUIRED') {
+      if (data.status === 'CLARIFICATION_REQUIRED' || !data.createdTicketId) {
         setSubmissionError({
-          headline: 'Venue Clarification Required',
-          message: data.recommendation || 'Please select a specific campus venue before submitting.'
+          headline: data.status === 'CLARIFICATION_REQUIRED' ? 'Venue & Issue Clarification Required' : 'Submission Not Completed',
+          message: data.recommendation || data.error || 'Please provide clearer issue details and select a valid campus venue before submitting.'
         });
+        if (data.analysis) setNlpAnalysis(data.analysis);
         return;
       }
+      const sourceLabel = data.classificationSource === 'semantic' ? 'Semantic AI' : 'Rule-Based Fallback';
+      const emergencyNote = data.status === 'EMERGENCY_ESCALATED' ? ' CRITICAL SAFETY ESCALATION active.' : '';
+      const notifNote = data.notificationStatus === 'FAILED' ? ' (Ticket saved; admin notification delivery failed and was logged.)' : '';
       setSubmissionSuccess(
-        'Verified and analyzed by ' + data.agentName + '. Supervisor approval workflow initiated (' + (data.approvalRequestId || 'Queued') + ').'
+        `Ticket ${data.createdTicketId} created (${data.status}) via ${sourceLabel} · ${data.agentName}. Approval queue: ${data.approvalRequestId || 'Queued'}.${emergencyNote}${notifNote}`
       );
       setComplaintText('');
       setNlpAnalysis(null);
@@ -409,6 +413,32 @@ export const ComplaintPortal: React.FC<ComplaintPortalProps> = ({
                         <div className="font-black text-white text-sm">CRITICAL SAFETY ALERT</div>
                         <p className="mt-0.5 font-medium">{nlpAnalysis.emergencyWarning}</p>
                       </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+                    <span className="text-[11px] font-semibold text-slate-300 truncate">
+                      {nlpAnalysis.summary || nlpAnalysis.issue}
+                    </span>
+                    <span
+                      title={nlpAnalysis.classificationDiagnostic?.message || ''}
+                      className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                        nlpAnalysis.classificationSource === 'semantic'
+                          ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/60'
+                          : 'bg-slate-900 text-amber-300 border border-slate-700'
+                      }`}
+                    >
+                      {nlpAnalysis.classificationSource === 'semantic' ? 'Semantic AI' : 'Rule-Based Fallback'}
+                    </span>
+                  </div>
+
+                  {Array.isArray(nlpAnalysis.safetyIndicators) && nlpAnalysis.safetyIndicators.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {nlpAnalysis.safetyIndicators.map((indicator: string) => (
+                        <span key={indicator} className="px-2 py-0.5 rounded bg-rose-950/70 border border-rose-500/40 text-rose-200 text-[10px] font-mono">
+                          safety: {indicator}
+                        </span>
+                      ))}
                     </div>
                   )}
 

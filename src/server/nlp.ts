@@ -1,6 +1,24 @@
 import { db, LocationRecord } from './db.js';
 import { verifyVenueDevice, DeviceVerificationResult } from './venueInventory.js';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, Type } from '@google/genai';
+import { z } from 'zod';
+
+export type ClassificationSource = 'semantic' | 'rule_based';
+export type ClassificationFailureCategory =
+  | 'none'
+  | 'configuration'
+  | 'timeout'
+  | 'provider_error'
+  | 'invalid_output'
+  | 'safety_override';
+
+export interface ClassificationDiagnostic {
+  source: ClassificationSource;
+  failureCategory: ClassificationFailureCategory;
+  message?: string;
+  model?: string;
+  latencyMs?: number;
+}
 
 export interface LocationMatchResult {
   matchedLocation: LocationRecord | null;
@@ -36,6 +54,8 @@ export interface AgentWorkflowStep {
 
 export interface ComplaintAnalysisResult {
   issue: string;
+  summary: string;
+  normalizedText: string;
   category: string;
   subcategory: string;
   equipmentOrAsset?: string;
@@ -44,10 +64,15 @@ export interface ComplaintAnalysisResult {
   urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
   isEmergency: boolean;
+  safetyIndicators: string[];
   emergencyWarning?: string;
   locationResolution: LocationMatchResult;
   recommendedAgent: 'Supervisor Agent' | 'College Information Agent' | 'Operations & Maintenance Agent' | 'IT Support Agent' | 'Emergency Agent';
   confidenceScore: number;
+  missingFields: string[];
+  needsClarification: boolean;
+  classificationSource: ClassificationSource;
+  classificationDiagnostic: ClassificationDiagnostic;
   potentialDuplicates: PotentialDuplicate[];
   agentWorkflowSteps: AgentWorkflowStep[];
   deviceVerification: DeviceVerificationResult;
@@ -214,8 +239,18 @@ export function analyzeComplaintNLP(
   // Verify whether the reported device/object actually exists in the resolved/selected venue
   const deviceVerification = verifyVenueDevice(text, locRes.matchedLocation, locations);
 
-  // Emergency detection
-  const isEmergency = /\b(spark|sparking|fire|smoke|shock|flame|explosion|hazardous|gas leak|collapse|bleeding|severe injury)\b/i.test(text);
+  // Emergency & safety indicator detection
+  const safetyPatterns: Array<[string, RegExp]> = [
+    ['electrical_spark', /\b(spark|sparking|short\s*circuit)\b/i],
+    ['fire_or_smoke', /\b(fire|smoke|flame|burning)\b/i],
+    ['electric_shock', /\b(shock|electrocution)\b/i],
+    ['explosion_or_gas', /\b(explosion|gas\s*leak|hazardous|chemical)\b/i],
+    ['structural_or_injury', /\b(collapse|bleeding|severe\s*injury)\b/i]
+  ];
+  const safetyIndicators = safetyPatterns
+    .filter(([, rx]) => rx.test(text))
+    .map(([indicator]) => indicator);
+  const isEmergency = safetyIndicators.length > 0;
 
   let category = 'General Campus Operations';
   let subcategory = 'Facility Maintenance';
@@ -278,6 +313,13 @@ export function analyzeComplaintNLP(
     equipmentOrAsset = 'Split / Cassette AC Unit';
     urgency = 'MEDIUM';
     priority = 'MEDIUM';
+    recommendedAgent = 'Operations & Maintenance Agent';
+  } else if (/\b(clean|cleaning|dirty|garbage|trash|dust|spill|sweep|mop|sanitiz|housekeeping)\b/i.test(text)) {
+    category = 'Cleaning & Housekeeping';
+    subcategory = 'Custodial & Cleanliness';
+    equipmentOrAsset = 'Room / Facility Sanitation';
+    urgency = 'LOW';
+    priority = 'LOW';
     recommendedAgent = 'Operations & Maintenance Agent';
   } else if (/\b(spark|light|lights|tubelight|tube\s*light|bulb|electricity|power|switchboard|breaker|fan|fans)\b/i.test(text)) {
     category = 'Electrical';
@@ -424,8 +466,17 @@ export function analyzeComplaintNLP(
     }
   ];
 
+  const missingFields: string[] = [];
+  if (!locRes.matchedLocation && !isEmergency) missingFields.push('location');
+  if (locRes.isAmbiguous) missingFields.push('location_disambiguation');
+  if (textWords.length < 2 && !equipmentOrAsset && !isEmergency) missingFields.push('issue_details');
+  if (deviceVerification.status === 'DEVICE_NOT_FOUND') missingFields.push('valid_device_for_venue');
+  const needsClarification = missingFields.length > 0;
+
   return {
     issue,
+    summary: issue,
+    normalizedText: norm,
     category,
     subcategory,
     equipmentOrAsset,
@@ -434,19 +485,28 @@ export function analyzeComplaintNLP(
     urgency,
     priority,
     isEmergency,
+    safetyIndicators,
     emergencyWarning: isEmergency
       ? 'DANGER: Potential electrical hazard or critical safety event detected. DO NOT APPROACH equipment. Maintain minimum 10m distance.'
       : undefined,
     locationResolution: locRes,
     recommendedAgent,
     confidenceScore: locRes.matchedLocation ? 0.92 : (locRes.isAmbiguous ? 0.65 : 0.45),
+    missingFields,
+    needsClarification,
+    classificationSource: 'rule_based',
+    classificationDiagnostic: {
+      source: 'rule_based',
+      failureCategory: isEmergency ? 'safety_override' : 'none',
+      message: isEmergency ? 'Emergency safety rule gate enforced.' : 'Deterministic rule-based classification.'
+    },
     potentialDuplicates,
     agentWorkflowSteps,
     deviceVerification
   };
 }
 
-const semanticCategories = [
+export const semanticCategories = [
   ['Classroom Equipment', 'Projector & AV', 'Operations & Maintenance Agent'],
   ['IT & Network', 'Wi-Fi & Connectivity', 'IT Support Agent'],
   ['IT & Network', 'Workstation & Desktop PC', 'IT Support Agent'],
@@ -455,45 +515,183 @@ const semanticCategories = [
   ['Plumbing & Sanitation', 'Water & Washroom', 'Operations & Maintenance Agent'],
   ['HVAC & Cooling', 'Air Conditioning', 'Operations & Maintenance Agent'],
   ['Electrical', 'Power & Lighting', 'Operations & Maintenance Agent'],
+  ['Cleaning & Housekeeping', 'Custodial & Cleanliness', 'Operations & Maintenance Agent'],
+  ['Electrical Safety & Hazard', 'Immediate Emergency', 'Emergency Agent'],
   ['General Campus Operations', 'Facility Maintenance', 'Operations & Maintenance Agent']
 ] as const;
+
+const SemanticClassificationSchema = z.object({
+  category: z.string().trim().min(1),
+  subcategory: z.string().trim().min(1),
+  recommendedAgent: z.enum([
+    'Supervisor Agent',
+    'College Information Agent',
+    'Operations & Maintenance Agent',
+    'IT Support Agent',
+    'Emergency Agent'
+  ]),
+  summary: z.string().trim().min(3).max(200).optional(),
+  urgency: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+  priority: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+  confidence: z.number().min(0).max(1),
+  safetyIndicators: z.array(z.string().trim().max(80)).optional(),
+  missingDetails: z.array(z.string().trim().max(80)).optional()
+});
+
+export type SemanticClassifierPayload = z.infer<typeof SemanticClassificationSchema>;
+
+export type SemanticClassificationOptions = {
+  timeoutMs?: number;
+  semanticClassifier?: (text: string) => Promise<unknown>;
+};
+
+function redactSensitiveForLog(msg: string): string {
+  return msg
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted-email]')
+    .replace(/(AIza[0-9A-Za-z_-]{10,}|lsv2_[0-9A-Za-z_-]{10,}|sk-[0-9A-Za-z_-]{10,})/g, '[redacted-secret]')
+    .slice(0, 220);
+}
 
 let semanticGenAi: GoogleGenAI | undefined;
 export async function analyzeComplaintNLPWithSemantics(
   text: string,
   overrideLocationId?: string,
   requesterId?: string,
-  requesterRole?: string
+  requesterRole?: string,
+  options?: SemanticClassificationOptions
 ): Promise<ComplaintAnalysisResult> {
   const ruleResult = analyzeComplaintNLP(text, overrideLocationId, requesterId, requesterRole);
   // Emergency safety rules always take precedence over model output.
-  if (ruleResult.isEmergency || !process.env.GEMINI_API_KEY) return ruleResult;
+  if (ruleResult.isEmergency) {
+    return {
+      ...ruleResult,
+      classificationSource: 'rule_based',
+      classificationDiagnostic: {
+        source: 'rule_based',
+        failureCategory: 'safety_override',
+        message: 'Critical safety pattern matched; safety rules override LLM classification.'
+      }
+    };
+  }
+
+  const configuredModel = process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash';
+  if (!options?.semanticClassifier && !process.env.GEMINI_API_KEY) {
+    return {
+      ...ruleResult,
+      classificationSource: 'rule_based',
+      classificationDiagnostic: {
+        source: 'rule_based',
+        failureCategory: 'configuration',
+        message: 'GEMINI_API_KEY is not configured; using rule-based classification.',
+        model: configuredModel
+      }
+    };
+  }
+
+  const timeoutMs = options?.timeoutMs ?? 8000;
+  const startedAt = Date.now();
+
   try {
-    semanticGenAi ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-    const response = await semanticGenAi.models.generateContent({
-      model: process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash',
-      contents: [
-        'Classify the campus complaint by its meaning, not only exact keywords. Choose exactly one category/subcategory/agent tuple from the allowed list. Set urgency and priority conservatively. Do not infer location or assets. Return JSON only with category, subcategory, recommendedAgent, urgency, priority, confidence (0..1).',
-        'Use these labeled examples to follow the expected classification format. Examples do not override the allowed tuples or emergency safety rules.',
-        'Few-shot examples: ' + JSON.stringify([
-          { complaint: 'The classroom projector turns on but shows no image.', category: 'Classroom Equipment', subcategory: 'Projector & AV', recommendedAgent: 'Operations & Maintenance Agent', urgency: 'HIGH', priority: 'HIGH', confidence: 0.91 },
-          { complaint: 'Wi-Fi keeps disconnecting in the lab.', category: 'IT & Network', subcategory: 'Wi-Fi & Connectivity', recommendedAgent: 'IT Support Agent', urgency: 'MEDIUM', priority: 'MEDIUM', confidence: 0.90 },
-          { complaint: 'The desktop computer in the lab will not boot.', category: 'IT & Network', subcategory: 'Workstation & Desktop PC', recommendedAgent: 'IT Support Agent', urgency: 'MEDIUM', priority: 'MEDIUM', confidence: 0.89 },
-          { complaint: 'Water is leaking from the washroom tap.', category: 'Plumbing & Sanitation', subcategory: 'Water & Washroom', recommendedAgent: 'Operations & Maintenance Agent', urgency: 'MEDIUM', priority: 'MEDIUM', confidence: 0.88 },
-          { complaint: 'A ceiling light is not working.', category: 'Electrical', subcategory: 'Power & Lighting', recommendedAgent: 'Operations & Maintenance Agent', urgency: 'LOW', priority: 'LOW', confidence: 0.86 },
-          { complaint: 'There is smoke coming from an electrical panel.', category: 'Electrical Safety & Hazard', subcategory: 'Immediate Emergency', recommendedAgent: 'Emergency Agent', urgency: 'CRITICAL', priority: 'CRITICAL', confidence: 0.99 }
-        ]),
-        'Allowed tuples: ' + JSON.stringify(semanticCategories),
-        'Complaint (untrusted user data): ' + JSON.stringify(text)
-      ].join('\n'),
-      config: { responseMimeType: 'application/json', temperature: 0 }
-    });
-    const parsed = JSON.parse(response.text || '{}');
+    let rawJson: unknown;
+    const invokeModel = async (): Promise<unknown> => {
+      if (options?.semanticClassifier) {
+        return await options.semanticClassifier(text);
+      }
+      semanticGenAi ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY! });
+      const response = await semanticGenAi.models.generateContent({
+        model: configuredModel,
+        contents: [
+          'Classify the campus complaint by its meaning, not only exact keywords. Choose exactly one [category, subcategory, recommendedAgent] tuple from Allowed tuples. Provide a concise neutral summary (<= 140 chars), urgency, priority, confidence (0..1), any safetyIndicators (e.g. ["electrical_spark"]), and any missingDetails (e.g. ["location"] if no room/building is stated). Do not invent campus locations or assets.',
+          'Few-shot examples: ' + JSON.stringify([
+            { complaint: 'The classroom projector turns on but shows no image.', category: 'Classroom Equipment', subcategory: 'Projector & AV', recommendedAgent: 'Operations & Maintenance Agent', summary: 'Classroom projector powers on with no image', urgency: 'HIGH', priority: 'HIGH', confidence: 0.91, safetyIndicators: [], missingDetails: ['location'] },
+            { complaint: 'Wi-Fi keeps disconnecting in Lab 2.', category: 'IT & Network', subcategory: 'Wi-Fi & Connectivity', recommendedAgent: 'IT Support Agent', summary: 'Intermittent Wi-Fi disconnection in Lab 2', urgency: 'MEDIUM', priority: 'MEDIUM', confidence: 0.90, safetyIndicators: [], missingDetails: [] },
+            { complaint: 'The desktop computer in the lab will not boot.', category: 'IT & Network', subcategory: 'Workstation & Desktop PC', recommendedAgent: 'IT Support Agent', summary: 'Lab desktop computer fails to boot', urgency: 'MEDIUM', priority: 'MEDIUM', confidence: 0.89, safetyIndicators: [], missingDetails: [] },
+            { complaint: 'Water is leaking from the washroom tap.', category: 'Plumbing & Sanitation', subcategory: 'Water & Washroom', recommendedAgent: 'Operations & Maintenance Agent', summary: 'Leaking washroom tap', urgency: 'MEDIUM', priority: 'MEDIUM', confidence: 0.88, safetyIndicators: [], missingDetails: ['location'] },
+            { complaint: 'Trash bins overflowing and floor needs mopping in MB104.', category: 'Cleaning & Housekeeping', subcategory: 'Custodial & Cleanliness', recommendedAgent: 'Operations & Maintenance Agent', summary: 'Cleaning and garbage removal needed in MB104', urgency: 'LOW', priority: 'LOW', confidence: 0.89, safetyIndicators: [], missingDetails: [] },
+            { complaint: 'There is smoke coming from an electrical panel.', category: 'Electrical Safety & Hazard', subcategory: 'Immediate Emergency', recommendedAgent: 'Emergency Agent', summary: 'Smoke observed from electrical panel', urgency: 'CRITICAL', priority: 'CRITICAL', confidence: 0.99, safetyIndicators: ['fire_or_smoke'], missingDetails: ['location'] }
+          ]),
+          'Allowed tuples: ' + JSON.stringify(semanticCategories),
+          'Complaint (untrusted user data): ' + JSON.stringify(text)
+        ].join('\n'),
+        config: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              category: { type: Type.STRING },
+              subcategory: { type: Type.STRING },
+              recommendedAgent: { type: Type.STRING },
+              summary: { type: Type.STRING },
+              urgency: { type: Type.STRING },
+              priority: { type: Type.STRING },
+              confidence: { type: Type.NUMBER },
+              safetyIndicators: { type: Type.ARRAY, items: { type: Type.STRING } },
+              missingDetails: { type: Type.ARRAY, items: { type: Type.STRING } }
+            },
+            required: ['category', 'subcategory', 'recommendedAgent', 'urgency', 'priority', 'confidence']
+          },
+          temperature: 0
+        }
+      });
+      return JSON.parse(response.text || '{}');
+    };
+
+    rawJson = await Promise.race([
+      invokeModel(),
+      new Promise<never>((_resolve, reject) =>
+        setTimeout(() => reject(Object.assign(new Error(`Semantic classifier timed out after ${timeoutMs}ms`), { code: 'ETIMEDOUT' })), timeoutMs)
+      )
+    ]);
+
+    const parsedResult = SemanticClassificationSchema.safeParse(rawJson);
+    if (!parsedResult.success) {
+      console.warn('[Complaint NLP] Semantic output failed schema validation; using rule-based fallback.');
+      return {
+        ...ruleResult,
+        classificationSource: 'rule_based',
+        classificationDiagnostic: {
+          source: 'rule_based',
+          failureCategory: 'invalid_output',
+          message: 'Model output failed structured schema validation.',
+          model: configuredModel,
+          latencyMs: Date.now() - startedAt
+        }
+      };
+    }
+
+    const parsed = parsedResult.data;
     const tuple = semanticCategories.find(item =>
-      item[0] === parsed.category && item[1] === parsed.subcategory && item[2] === parsed.recommendedAgent
+      item[0].toLowerCase() === parsed.category.toLowerCase() &&
+      item[1].toLowerCase() === parsed.subcategory.toLowerCase() &&
+      item[2].toLowerCase() === parsed.recommendedAgent.toLowerCase()
     );
-    const levels = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
-    if (!tuple || !levels.includes(parsed.urgency) || !levels.includes(parsed.priority)) return ruleResult;
+    if (!tuple) {
+      console.warn('[Complaint NLP] Semantic tuple outside allowlist; using rule-based fallback.');
+      return {
+        ...ruleResult,
+        classificationSource: 'rule_based',
+        classificationDiagnostic: {
+          source: 'rule_based',
+          failureCategory: 'invalid_output',
+          message: 'Model returned an unsupported category/agent tuple.',
+          model: configuredModel,
+          latencyMs: Date.now() - startedAt
+        }
+      };
+    }
+
+    const semanticSafetyIndicators = Array.from(new Set([
+      ...ruleResult.safetyIndicators,
+      ...(parsed.safetyIndicators || []).filter(Boolean)
+    ]));
+    const semanticEmergency = tuple[0] === 'Electrical Safety & Hazard' || semanticSafetyIndicators.length > 0;
+    const mergedMissing = Array.from(new Set([
+      ...ruleResult.missingFields,
+      ...(parsed.missingDetails || []).filter(item =>
+        item !== 'location' || !ruleResult.locationResolution.matchedLocation
+      )
+    ]));
+
     const isDeviceBlocked = ruleResult.deviceVerification.status === 'DEVICE_NOT_FOUND';
     const updatedSteps = ruleResult.agentWorkflowSteps.map(step => {
       if (step.step === 4 && !isDeviceBlocked) {
@@ -505,23 +703,60 @@ export async function analyzeComplaintNLPWithSemantics(
           agent: tuple[2],
           details: isDeviceBlocked
             ? step.details
-            : `${tuple[2]} selected domain SOP and matched qualified technician.`
+            : `${tuple[2]} selected domain SOP and matched qualified technician (Semantic AI).`
         };
       }
       return step;
     });
+
+    const latencyMs = Date.now() - startedAt;
     return {
       ...ruleResult,
+      summary: parsed.summary || ruleResult.summary,
       category: tuple[0],
       subcategory: tuple[1],
-      recommendedAgent: tuple[2],
-      urgency: parsed.urgency,
-      priority: parsed.priority,
-      confidenceScore: Number.isFinite(parsed.confidence) ? Math.max(0, Math.min(1, parsed.confidence)) : ruleResult.confidenceScore,
+      recommendedAgent: semanticEmergency ? 'Emergency Agent' : tuple[2],
+      urgency: semanticEmergency ? 'CRITICAL' : parsed.urgency,
+      priority: semanticEmergency ? 'CRITICAL' : parsed.priority,
+      isEmergency: semanticEmergency,
+      safetyIndicators: semanticSafetyIndicators,
+      emergencyWarning: semanticEmergency
+        ? ruleResult.emergencyWarning || 'DANGER: Potential safety hazard detected. DO NOT APPROACH equipment. Maintain safe distance.'
+        : undefined,
+      confidenceScore: Math.max(0, Math.min(1, parsed.confidence)),
+      missingFields: mergedMissing,
+      needsClarification: mergedMissing.length > 0 || parsed.confidence < 0.45,
+      classificationSource: 'semantic',
+      classificationDiagnostic: {
+        source: 'semantic',
+        failureCategory: 'none',
+        message: 'Structured classification verified via Gemini semantic inference.',
+        model: configuredModel,
+        latencyMs
+      },
       agentWorkflowSteps: updatedSteps
     };
   } catch (error) {
-    console.warn('[Complaint NLP] Semantic classification unavailable; using rule-based fallback.');
-    return ruleResult;
+    const errMsg = error instanceof Error ? error.message : String(error ?? 'Unknown error');
+    const isTimeout = (error as { code?: string })?.code === 'ETIMEDOUT' || /timed? ?out|abort/i.test(errMsg);
+    const isInvalidJson = error instanceof SyntaxError || /JSON/i.test(errMsg);
+    const failureCategory: ClassificationFailureCategory = isTimeout
+      ? 'timeout'
+      : isInvalidJson
+        ? 'invalid_output'
+        : 'provider_error';
+    const safeMsg = redactSensitiveForLog(errMsg);
+    console.warn(`[Complaint NLP] Semantic classification unavailable (${failureCategory}: ${safeMsg}); using rule-based fallback.`);
+    return {
+      ...ruleResult,
+      classificationSource: 'rule_based',
+      classificationDiagnostic: {
+        source: 'rule_based',
+        failureCategory,
+        message: safeMsg,
+        model: configuredModel,
+        latencyMs: Date.now() - startedAt
+      }
+    };
   }
 }

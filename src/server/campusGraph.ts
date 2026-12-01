@@ -1,12 +1,12 @@
 import { Annotation, END, START, StateGraph } from '@langchain/langgraph';
 import { randomUUID } from 'node:crypto';
-import { agentOrchestrator } from './agents.js';
 import { db, type TicketRecord } from './db.js';
 import {
   answerQuestion, findActiveTicketDuplicates, findVerifiedAdminQaMatch,
   type Citation, type ProvenanceScope
 } from './agenticRag.js';
 import { analyzeComplaintNLPWithSemantics, type ComplaintAnalysisResult } from './nlp.js';
+import { isLangSmithTracingEnabled, runComplaintGraph } from './complaintGraph.js';
 
 export type CampusIntent = 'KNOWLEDGE_QUERY' | 'COMPLAINT' | 'AMBIGUOUS' | 'OUT_OF_SCOPE';
 type AssistantAction = 'prepare' | 'confirm';
@@ -121,9 +121,15 @@ async function reviewComplaint(state: typeof CampusGraphState.State) {
     .map(item => ({ locationId: item.locationId, displayName: item.displayName, floorId: item.floorId }));
 
   if (analysis.isEmergency) {
-    const ticketResult = await agentOrchestrator.processComplaint(
-      state.message, state.userRole, state.userId, canonicalLocationId, true
-    );
+    const workflowResult = await runComplaintGraph({
+      text: state.message,
+      userId: state.userId,
+      userRole: state.userRole,
+      locationId: canonicalLocationId,
+      forceSeparate: true,
+      threadId: state.conversationId
+    });
+    const { state: _internalState, ...ticketResult } = workflowResult;
     return { analysis, duplicates, locationOptions, ticketResult, intent: 'COMPLAINT' as CampusIntent };
   }
   return {
@@ -135,9 +141,15 @@ async function reviewComplaint(state: typeof CampusGraphState.State) {
 
 async function persistComplaint(state: typeof CampusGraphState.State) {
   if (!state.confirmed) return { error: 'Confirm the complaint review card before submitting.' };
-  const ticketResult = await agentOrchestrator.processComplaint(
-    state.message, state.userRole, state.userId, state.locationId || undefined, state.forceSeparate
-  );
+  const workflowResult = await runComplaintGraph({
+    text: state.message,
+    userId: state.userId,
+    userRole: state.userRole,
+    locationId: state.locationId || undefined,
+    forceSeparate: state.forceSeparate,
+    threadId: state.conversationId
+  });
+  const { state: _internalState, ...ticketResult } = workflowResult;
   const duplicates: DuplicateCard[] = ticketResult.analysis?.potentialDuplicates?.map((item: any) => ({
     ticketId: item.ticketId, title: item.title, status: item.status,
     locationSnapshot: item.locationSnapshot, resolutionNotes: item.previousResolution,
@@ -210,11 +222,17 @@ export async function runCampusGraph(input: CampusGraphInput) {
     ticketResult: null,
     error: ''
   }, {
-    runId: traceId, tags: ['campus-operations-assistant'],
-    metadata: { userRole: input.userRole, action: input.action || 'prepare' }
+    runId: traceId,
+    runName: 'CampusAssistantGraph',
+    tags: ['campus-operations-assistant', `role:${input.userRole}`],
+    metadata: {
+      userRole: input.userRole,
+      action: input.action || 'prepare',
+      langSmithEnabled: isLangSmithTracingEnabled()
+    }
   });
   return {
-    traceId,
+    traceId: result.ticketResult?.traceId || (isLangSmithTracingEnabled() ? traceId : undefined),
     intent: result.intent,
     answer: result.answer,
     citations: result.citations,

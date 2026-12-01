@@ -127,6 +127,14 @@ export interface TicketItem {
   dispute_reason?: string;
   created_at: string;
   provenance: 'SYNTHETIC_DEMO' | 'OFFICIAL_KLE';
+  summary?: string;
+  classification_source?: 'semantic' | 'rule_based';
+  safety_indicators?: string[];
+  is_emergency?: boolean;
+  duplicate_flag?: boolean;
+  linked_duplicate_ticket_id?: string;
+  notification_status?: 'SENT' | 'PARTIAL' | 'FAILED' | 'SKIPPED';
+  trace_id?: string;
 }
 
 export interface KnowledgeQaItem {

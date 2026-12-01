@@ -11,6 +11,7 @@ import { ragPipeline } from './src/server/rag.js';
 import { answerQuestion, QdrantKnowledgeRetriever, deleteKnowledgeDocument, ensureQdrantIndexes, findActiveTicketDuplicates, findVerifiedAdminQaMatch, getKnowledgeConfigStatus, ingestDocument, ingestKnowledgeQaToQdrant, listKnowledgeDocuments, normalizeQuestionText, purgeActiveTicket, synchronizeActiveTicketIndex, uploadLimitBytes, type Provenance } from './src/server/agenticRag.js';
 import { agentOrchestrator } from './src/server/agents.js';
 import { runCampusGraph } from './src/server/campusGraph.js';
+import { isLangSmithTracingEnabled, runComplaintGraph } from './src/server/complaintGraph.js';
 import { runAllEvaluationTests } from './src/server/evaluator.js';
 import { getDefaultDevicesForLocation } from './src/server/venueInventory.js';
 import { createNotificationRouter } from './src/server/notificationRoutes.js';
@@ -624,11 +625,12 @@ app.post('/api/assistant', requireAuth, requireNotPendingStaff, chatRateLimit, a
     const result = await runCampusGraph({
       ...parsed.data, userId: user.id, userRole: user.role
     });
-    const langSmithTraceId = process.env.LANGCHAIN_TRACING_V2 === 'true' && process.env.LANGCHAIN_API_KEY ? result.traceId : undefined;
+    const langSmithTraceId = isLangSmithTracingEnabled() ? (result.ticketResult?.traceId || result.traceId) : undefined;
     db.logAudit('AGENT_GRAPH_RUN', 'CampusGraph', result.ticketResult?.createdTicketId || result.intent, user.id, 'Assistant intent: ' + result.intent, langSmithTraceId);
     await Promise.all([
       db.flushCollection('tickets'),
       db.flushCollection('approval_requests'),
+      db.flushCollection('notifications'),
       db.flushCollection('audit_logs')
     ]);
     res.json({ requestId: randomUUID(), ...result });
@@ -884,21 +886,61 @@ app.post('/api/complaints/analyze', requireAuth, requireNotPendingStaff, async (
 });
 
 app.post('/api/complaints/submit', requireAuth, requireNotPendingStaff, async (req, res) => {
-  const parsed = z.object({ text: z.string().trim().min(3).max(4000), locationId: z.string().trim().optional(), forceSeparate: z.boolean().optional() }).safeParse(req.body);
+  const parsed = z.object({
+    text: z.string().trim().min(3).max(4000),
+    locationId: z.string().trim().optional(),
+    forceSeparate: z.boolean().optional(),
+    threadId: z.string().trim().optional()
+  }).safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: 'Describe the issue clearly (at least 3 characters).' });
   try {
+    await Promise.all([
+      db.refreshCollection('tickets'),
+      db.refreshCollection('users'),
+      db.refreshCollection('staff')
+    ]);
     const user = currentUser(req);
-    const result = await agentOrchestrator.processComplaint(parsed.data.text, user.role, user.id, parsed.data.locationId, parsed.data.forceSeparate === true);
-    db.logAudit('SUBMIT_COMPLAINT', 'Ticket', result.createdTicketId || 'not-created', user.id, 'Submitted complaint for processing.');
+    const requestId = randomUUID();
+    const result = await runComplaintGraph({
+      text: parsed.data.text,
+      userRole: user.role,
+      userId: user.id,
+      locationId: parsed.data.locationId,
+      forceSeparate: parsed.data.forceSeparate === true,
+      threadId: parsed.data.threadId,
+      requestId
+    });
+    const traceId = isLangSmithTracingEnabled() ? result.traceId : undefined;
+    db.logAudit(
+      'SUBMIT_COMPLAINT',
+      'Ticket',
+      result.createdTicketId || result.status,
+      user.id,
+      `Complaint workflow (${result.status}) via ${result.classificationSource} classification.`,
+      traceId
+    );
     await Promise.all([
       db.flushCollection('tickets'),
       db.flushCollection('approval_requests'),
+      db.flushCollection('notifications'),
       db.flushCollection('audit_logs')
     ]);
-    res.json(result);
+    const { state: workflowState, ...publicResult } = result;
+    res.json({
+      requestId,
+      ...publicResult,
+      duplicateCandidates: workflowState.duplicate_candidates,
+      summary: workflowState.summary,
+      safetyIndicators: workflowState.safety_indicators,
+      isEmergency: workflowState.is_emergency,
+      missingFields: workflowState.missing_fields,
+      needsClarification: workflowState.needs_clarification,
+      retrievedEvidence: workflowState.retrieved_evidence
+    });
   } catch (error) {
-    console.error('[Complaint] Submission failed:', error);
-    res.status(503).json({ error: 'Could not reach the verification server. Please try again.' });
+    const requestId = randomUUID();
+    console.error('[Complaint] Submission failed. Request ID:', requestId, error);
+    res.status(503).json({ error: safeServiceError(error, requestId), requestId });
   }
 });
 

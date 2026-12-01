@@ -18,7 +18,7 @@ export interface LocationRecord {
 }
 export interface TicketRecord {
   ticket_id: string; ticket_type?: 'MAINTENANCE' | 'KNOWLEDGE_ESCALATION';
-  title: string; description: string; question?: string; admin_answer?: string;
+  title: string; description: string; summary?: string; question?: string; admin_answer?: string;
   answered_by?: string; answered_at?: string; qa_id?: string;
   category: string; subcategory?: string;
   location_id: string; location_snapshot: string; asset_id?: string;
@@ -27,6 +27,27 @@ export interface TicketRecord {
   requester_id: string; assigned_staff_id?: string; recommendation?: string;
   supervisor_approved: boolean; resolution_notes?: string; created_at: string;
   resolved_at?: string; provenance: 'SYNTHETIC_DEMO' | 'OFFICIAL_KLE';
+  classification_source?: 'semantic' | 'rule_based';
+  classification_diagnostic?: {
+    failureCategory?: string;
+    message?: string;
+    model?: string;
+    latencyMs?: number;
+  };
+  safety_indicators?: string[];
+  is_emergency?: boolean;
+  duplicate_flag?: boolean;
+  duplicate_candidates?: Array<{
+    ticketId: string;
+    title: string;
+    status: string;
+    similarity: number;
+    similarityReason: string;
+  }>;
+  linked_duplicate_ticket_id?: string;
+  notification_status?: 'SENT' | 'PARTIAL' | 'FAILED' | 'SKIPPED';
+  notification_error?: string;
+  trace_id?: string;
 }
 export interface KnowledgeQaRecord {
   qaId: string; ticketId: string; question: string; normalizedQuestion: string;
@@ -260,8 +281,16 @@ class DocumentDatabase {
     // Create indexes for fast lookups
     await Promise.all([
       col(database, 'users').createIndex({ email: 1 }, { unique: true }),
+      col(database, 'tickets').createIndex({ ticket_id: 1 }, { unique: true }),
       col(database, 'tickets').createIndex({ requester_id: 1 }),
       col(database, 'tickets').createIndex({ assigned_staff_id: 1 }),
+      col(database, 'tickets').createIndex({ status: 1 }),
+      col(database, 'tickets').createIndex({ created_at: -1 }),
+      col(database, 'tickets').createIndex({ location_id: 1, status: 1 }),
+      col(database, 'tickets').createIndex({ category: 1, status: 1 }),
+      col(database, 'approval_requests').createIndex({ requestId: 1 }, { unique: true }),
+      col(database, 'approval_requests').createIndex({ ticketId: 1 }),
+      col(database, 'approval_requests').createIndex({ status: 1 }),
       col(database, 'notifications').createIndex({ recipient_user_id: 1 }),
       col(database, 'audit_logs').createIndex({ timestamp: -1 }),
       col(database, 'knowledge_qa').createIndex({ normalizedQuestion: 1 }),
